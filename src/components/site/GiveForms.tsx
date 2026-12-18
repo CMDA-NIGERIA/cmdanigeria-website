@@ -17,6 +17,8 @@ import {
   parseAmount,
   type GiveSelectOption,
 } from "@/components/site/give-data";
+import { HoneypotField } from "@/forms/honeypot";
+import { useFormSubmit } from "@/forms/use-submit";
 
 const labelClass = "text-sm font-semibold";
 const smallLabelClass = "text-xs font-semibold text-muted-foreground";
@@ -140,6 +142,8 @@ export function DonationForm({ variant }: { variant: "donation" | "pledge" }) {
   const [payment, setPayment] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState<{ message: string } | null>(null);
+  const [website, setWebsite] = useState("");
+  const sender = useFormSubmit();
 
   const selected = NIGERIA_AREAS.filter((area) => checked[area.value]);
   const total = selected.reduce((sum, area) => sum + parseAmount(amounts[area.value]), 0);
@@ -148,7 +152,7 @@ export function DonationForm({ variant }: { variant: "donation" | "pledge" }) {
     setChecked((prev) => ({ ...prev, [value]: !prev[value] }));
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (selected.length === 0) {
       setError("Choose at least one area of need to support.");
@@ -159,6 +163,23 @@ export function DonationForm({ variant }: { variant: "donation" | "pledge" }) {
       return;
     }
     setError(null);
+    const saved = await sender.submit({
+      kind: variant,
+      name: `${firstName} ${lastName}`.trim(),
+      email,
+      phone,
+      website,
+      gift: {
+        lines: selected.map((area) => ({
+          label: area.label,
+          amount: parseAmount(amounts[area.value]),
+        })),
+        currency: "NGN",
+        frequency,
+        ...(variant === "donation" ? { payment } : {}),
+      },
+    });
+    if (!saved) return;
     const gift = `₦${groupThousands(total)}`;
     const areas = joinList(selected.map((area) => area.label));
     setSubmitted({
@@ -179,8 +200,9 @@ export function DonationForm({ variant }: { variant: "donation" | "pledge" }) {
         variant === "donation" ? "CMDA Nigeria donation form" : "CMDA Nigeria pledge form"
       }
       onSubmit={handleSubmit}
-      className="rounded-xl border border-border bg-card p-8"
+      className="relative rounded-xl border border-border bg-card p-8"
     >
+      <HoneypotField value={website} onChange={setWebsite} />
       <div className="grid gap-5 sm:grid-cols-2">
         <Field
           id={`${prefix}-first-name`}
@@ -300,14 +322,14 @@ export function DonationForm({ variant }: { variant: "donation" | "pledge" }) {
         </div>
       ) : null}
 
-      {error ? (
+      {error || sender.error ? (
         <p role="alert" className="mt-4 text-sm font-semibold text-destructive">
-          {error}
+          {error ?? sender.error}
         </p>
       ) : null}
 
-      <Button type="submit" className="mt-6 w-full">
-        Submit
+      <Button type="submit" className="mt-6 w-full" disabled={sender.pending}>
+        {sender.pending ? "Sending…" : "Submit"}
       </Button>
     </form>
   );
@@ -328,6 +350,8 @@ export function GlobalNetworkForm() {
   const [region, setRegion] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState<{ message: string } | null>(null);
+  const [website, setWebsite] = useState("");
+  const sender = useFormSubmit();
 
   const selected = GLOBAL_CATEGORIES.filter((category) => checked[category.value]);
   const total = selected.reduce((sum, category) => sum + parseAmount(amounts[category.value]), 0);
@@ -338,7 +362,7 @@ export function GlobalNetworkForm() {
     setChecked((prev) => ({ ...prev, [value]: !prev[value] }));
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (selected.length === 0) {
       setError("Choose at least one category of donation.");
@@ -349,6 +373,26 @@ export function GlobalNetworkForm() {
       return;
     }
     setError(null);
+    const saved = await sender.submit({
+      kind: "global_gift",
+      name: `${firstName} ${lastName}`.trim(),
+      email,
+      phone,
+      website,
+      gift: {
+        lines: selected.map((category) => ({
+          label: category.label,
+          amount: parseAmount(amounts[category.value]),
+        })),
+        currency,
+        payment,
+        country,
+        firstTime,
+        donorId,
+        ...(showRegion ? { region } : {}),
+      },
+    });
+    if (!saved) return;
     const categories = joinList(selected.map((category) => category.label));
     setSubmitted({
       message: `Your gift of ${symbol}${groupThousands(total)} to ${categories} has been recorded. Our team will contact you shortly with the next steps to complete your gift.`,
@@ -363,8 +407,9 @@ export function GlobalNetworkForm() {
     <form
       aria-label="CMDA global donation form"
       onSubmit={handleSubmit}
-      className="rounded-xl border border-border bg-card p-8"
+      className="relative rounded-xl border border-border bg-card p-8"
     >
+      <HoneypotField value={website} onChange={setWebsite} />
       <fieldset>
         <legend className={labelClass}>Are You a First Time Donor?</legend>
         <div className="mt-2 flex flex-wrap gap-x-8 gap-y-3">
@@ -541,14 +586,14 @@ export function GlobalNetworkForm() {
         />
       </div>
 
-      {error ? (
+      {error || sender.error ? (
         <p role="alert" className="mt-4 text-sm font-semibold text-destructive">
-          {error}
+          {error ?? sender.error}
         </p>
       ) : null}
 
-      <Button type="submit" className="mt-6 w-full">
-        Submit
+      <Button type="submit" className="mt-6 w-full" disabled={sender.pending}>
+        {sender.pending ? "Sending…" : "Submit"}
       </Button>
     </form>
   );

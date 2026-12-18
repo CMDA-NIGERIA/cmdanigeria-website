@@ -95,4 +95,28 @@ export const ADMIN_DDL_STATEMENTS: readonly string[] = [
   )`,
 
   `create index if not exists admin_login_throttle_updated_idx on admin_login_throttle (updated_at)`,
+  // Public website form submissions (contact, newsletter, giving).
+  `create table if not exists admin_form_submissions (
+    id uuid primary key default gen_random_uuid(),
+    kind text not null check (kind in ('contact', 'newsletter', 'donation', 'pledge', 'global_gift')),
+    name text,
+    email text not null,
+    phone text,
+    subject text,
+    message text,
+    details jsonb,
+    status text not null default 'new' check (status in ('new', 'handled')),
+    ip_hash text,
+    created_at timestamptz not null default now(),
+    handled_at timestamptz,
+    handled_by uuid references admin_users(id) on delete set null
+  )`,
+
+  `create index if not exists admin_form_submissions_created_idx on admin_form_submissions (created_at desc)`,
+
+  `create index if not exists admin_form_submissions_ip_idx on admin_form_submissions (ip_hash, created_at)`,
+
+  // One newsletter sign-up per email; repeats are accepted silently.
+  `create unique index if not exists admin_form_submissions_newsletter_email_idx
+    on admin_form_submissions (email) where kind = 'newsletter'`,
 ] as const;

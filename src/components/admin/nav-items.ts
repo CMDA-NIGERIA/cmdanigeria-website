@@ -7,6 +7,7 @@ import {
   Globe2,
   GraduationCap,
   HeartHandshake,
+  Inbox,
   Images,
   LayoutDashboard,
   Mail,
@@ -142,6 +143,13 @@ export const NAV_ITEMS: NavItem[] = [
     permission: "media.read",
     group: "Publishing",
     chapterScoped: true,
+  },
+  {
+    href: "/admin/submissions",
+    label: "Submissions",
+    icon: Inbox,
+    permission: "submissions.read",
+    group: "Administration",
   },
   {
     href: "/admin/users",

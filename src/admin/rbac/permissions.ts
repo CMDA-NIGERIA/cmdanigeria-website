@@ -38,6 +38,8 @@ export const PERMISSION_KEYS = [
   "settings.read",
   "settings.write",
   "audit_logs.view",
+  "submissions.read",
+  "submissions.write",
 ] as const;
 
 export type PermissionKey = (typeof PERMISSION_KEYS)[number];
@@ -82,6 +84,8 @@ export const PERMISSION_DESCRIPTIONS: Record<PermissionKey, string> = {
   "settings.read": "View site settings.",
   "settings.write": "Update site settings.",
   "audit_logs.view": "View audit logs.",
+  "submissions.read": "View messages, sign-ups and giving forms sent from the public website.",
+  "submissions.write": "Mark website form submissions as handled.",
 };
 
 export function isPermissionKey(value: string): value is PermissionKey {

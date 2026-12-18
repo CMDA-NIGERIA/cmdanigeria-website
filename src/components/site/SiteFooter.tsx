@@ -1,8 +1,11 @@
+import { useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 
 import { Mail, MapPin, Phone } from "lucide-react";
 import { CONTACT } from "@/lib/contact";
 import { Button } from "./primitives";
+import { HoneypotField } from "@/forms/honeypot";
+import { useFormSubmit } from "@/forms/use-submit";
 
 const columns = [
   {
@@ -119,25 +122,7 @@ export function SiteFooter() {
               Mission updates, events and resources, monthly.
             </p>
           </div>
-          <form
-            className="flex flex-col gap-3 sm:flex-row"
-            onSubmit={(e) => e.preventDefault()}
-            aria-label="Newsletter signup"
-          >
-            <label htmlFor="footer-email" className="sr-only">
-              Email address
-            </label>
-            <input
-              id="footer-email"
-              type="email"
-              required
-              placeholder="you@hospital.org"
-              className="h-11 flex-1 border border-primary-foreground/25 bg-primary-foreground/10 px-4 text-sm text-primary-foreground placeholder:text-primary-foreground/50 focus-visible:ring-2 focus-visible:ring-gold focus-visible:outline-none"
-            />
-            <Button variant="gold" type="submit" className="bg-cmda-green hover:bg-cmda-green-deep">
-              Subscribe
-            </Button>
-          </form>
+          <NewsletterSignup />
         </div>
 
         <div className="mt-10 flex flex-col gap-3 text-xs opacity-60 sm:flex-row sm:items-center sm:justify-between">
@@ -150,5 +135,66 @@ export function SiteFooter() {
         </div>
       </div>
     </footer>
+  );
+}
+
+function NewsletterSignup() {
+  const [email, setEmail] = useState("");
+  const [website, setWebsite] = useState("");
+  const [done, setDone] = useState(false);
+  const { submit, pending, error } = useFormSubmit();
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (await submit({ kind: "newsletter", email, website })) {
+      setDone(true);
+      setEmail("");
+    }
+  }
+
+  if (done) {
+    return (
+      <p role="status" aria-live="polite" className="text-sm font-semibold">
+        Thank you — you're on the list for our monthly updates.
+      </p>
+    );
+  }
+
+  return (
+    <div>
+      <form
+        className="relative flex flex-col gap-3 sm:flex-row"
+        onSubmit={handleSubmit}
+        aria-label="Newsletter signup"
+      >
+        <HoneypotField value={website} onChange={setWebsite} />
+        <label htmlFor="footer-email" className="sr-only">
+          Email address
+        </label>
+        <input
+          id="footer-email"
+          type="email"
+          required
+          autoComplete="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          placeholder="you@hospital.org"
+          className="h-11 flex-1 border border-primary-foreground/25 bg-primary-foreground/10 px-4 text-sm text-primary-foreground placeholder:text-primary-foreground/50 focus-visible:ring-2 focus-visible:ring-gold focus-visible:outline-none"
+        />
+        <Button
+          variant="gold"
+          type="submit"
+          disabled={pending}
+          className="bg-cmda-green hover:bg-cmda-green-deep"
+        >
+          {pending ? "Subscribing…" : "Subscribe"}
+        </Button>
+      </form>
+      {error ? (
+        <p role="alert" className="mt-2 text-sm font-medium text-gold">
+          {error}
+        </p>
+      ) : null}
+    </div>
   );
 }

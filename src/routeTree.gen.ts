@@ -65,6 +65,7 @@ import { Route as AdminLayoutOutreachesRouteImport } from './routes/admin/_layou
 import { Route as AdminLayoutPagesRouteImport } from './routes/admin/_layout/pages'
 import { Route as AdminLayoutSettingsRouteImport } from './routes/admin/_layout/settings'
 import { Route as AdminLayoutStudentsRouteImport } from './routes/admin/_layout/students'
+import { Route as AdminLayoutSubmissionsRouteImport } from './routes/admin/_layout/submissions'
 import { Route as AdminLayoutUsersRouteImport } from './routes/admin/_layout/users'
 
 const IndexRoute = IndexRouteImport.update({
@@ -352,6 +353,11 @@ const AdminLayoutStudentsRoute = AdminLayoutStudentsRouteImport.update({
   path: '/students',
   getParentRoute: () => AdminLayoutRoute,
 } as any)
+const AdminLayoutSubmissionsRoute = AdminLayoutSubmissionsRouteImport.update({
+  id: '/submissions',
+  path: '/submissions',
+  getParentRoute: () => AdminLayoutRoute,
+} as any)
 const AdminLayoutUsersRoute = AdminLayoutUsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -414,6 +420,7 @@ export interface FileRoutesByFullPath {
   '/admin/pages': typeof AdminLayoutPagesRoute
   '/admin/settings': typeof AdminLayoutSettingsRoute
   '/admin/students': typeof AdminLayoutStudentsRoute
+  '/admin/submissions': typeof AdminLayoutSubmissionsRoute
   '/admin/users': typeof AdminLayoutUsersRoute
   '/admin/': typeof AdminLayoutIndexRoute
 }
@@ -472,6 +479,7 @@ export interface FileRoutesByTo {
   '/admin/pages': typeof AdminLayoutPagesRoute
   '/admin/settings': typeof AdminLayoutSettingsRoute
   '/admin/students': typeof AdminLayoutStudentsRoute
+  '/admin/submissions': typeof AdminLayoutSubmissionsRoute
   '/admin/users': typeof AdminLayoutUsersRoute
   '/admin': typeof AdminLayoutIndexRoute
 }
@@ -532,6 +540,7 @@ export interface FileRoutesById {
   '/admin/_layout/pages': typeof AdminLayoutPagesRoute
   '/admin/_layout/settings': typeof AdminLayoutSettingsRoute
   '/admin/_layout/students': typeof AdminLayoutStudentsRoute
+  '/admin/_layout/submissions': typeof AdminLayoutSubmissionsRoute
   '/admin/_layout/users': typeof AdminLayoutUsersRoute
   '/admin/_layout/': typeof AdminLayoutIndexRoute
 }
@@ -593,6 +602,7 @@ export interface FileRouteTypes {
     | '/admin/pages'
     | '/admin/settings'
     | '/admin/students'
+    | '/admin/submissions'
     | '/admin/users'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
@@ -651,6 +661,7 @@ export interface FileRouteTypes {
     | '/admin/pages'
     | '/admin/settings'
     | '/admin/students'
+    | '/admin/submissions'
     | '/admin/users'
     | '/admin'
   id:
@@ -710,6 +721,7 @@ export interface FileRouteTypes {
     | '/admin/_layout/pages'
     | '/admin/_layout/settings'
     | '/admin/_layout/students'
+    | '/admin/_layout/submissions'
     | '/admin/_layout/users'
     | '/admin/_layout/'
   fileRoutesById: FileRoutesById
@@ -1150,6 +1162,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminLayoutStudentsRouteImport
       parentRoute: typeof AdminLayoutRoute
     }
+    '/admin/_layout/submissions': {
+      id: '/admin/_layout/submissions'
+      path: '/submissions'
+      fullPath: '/admin/submissions'
+      preLoaderRoute: typeof AdminLayoutSubmissionsRouteImport
+      parentRoute: typeof AdminLayoutRoute
+    }
     '/admin/_layout/users': {
       id: '/admin/_layout/users'
       path: '/users'
@@ -1177,6 +1196,7 @@ interface AdminLayoutRouteChildren {
   AdminLayoutPagesRoute: typeof AdminLayoutPagesRoute
   AdminLayoutSettingsRoute: typeof AdminLayoutSettingsRoute
   AdminLayoutStudentsRoute: typeof AdminLayoutStudentsRoute
+  AdminLayoutSubmissionsRoute: typeof AdminLayoutSubmissionsRoute
   AdminLayoutUsersRoute: typeof AdminLayoutUsersRoute
   AdminLayoutIndexRoute: typeof AdminLayoutIndexRoute
 }
@@ -1198,6 +1218,7 @@ const AdminLayoutRouteChildren: AdminLayoutRouteChildren = {
   AdminLayoutPagesRoute: AdminLayoutPagesRoute,
   AdminLayoutSettingsRoute: AdminLayoutSettingsRoute,
   AdminLayoutStudentsRoute: AdminLayoutStudentsRoute,
+  AdminLayoutSubmissionsRoute: AdminLayoutSubmissionsRoute,
   AdminLayoutUsersRoute: AdminLayoutUsersRoute,
   AdminLayoutIndexRoute: AdminLayoutIndexRoute,
 }

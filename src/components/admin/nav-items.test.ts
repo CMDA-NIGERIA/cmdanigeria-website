@@ -95,7 +95,7 @@ describe("visibleNavItems", () => {
       roles: [{ key: "super_admin", name: "Super Admin", scope: {} }],
     });
     expect(hrefs(superAdmin)).toEqual(NAV_ITEMS.map((item) => item.href));
-    expect(hrefs(superAdmin)).toHaveLength(17);
+    expect(hrefs(superAdmin)).toHaveLength(18);
   });
 
   it("filters by permission only when no chapter role is held", () => {

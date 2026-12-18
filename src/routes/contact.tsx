@@ -1,5 +1,8 @@
+import { useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight, Clock, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowUpRight, Check, Clock, Mail, MapPin, Phone } from "lucide-react";
+import { HoneypotField } from "@/forms/honeypot";
+import { useFormSubmit } from "@/forms/use-submit";
 import { CmsPage } from "@/components/site/CmsPage";
 import { Button, Reveal, Section, SectionHead } from "@/components/site/primitives";
 import { CONTACT } from "@/lib/contact";
@@ -78,33 +81,7 @@ function ContactPage() {
           </Reveal>
 
           <Reveal delay={120}>
-            <form
-              className="rounded-xl border border-border bg-card p-8"
-              onSubmit={(e) => e.preventDefault()}
-              aria-label="Contact form"
-            >
-              <div className="grid gap-5 sm:grid-cols-2">
-                <Field id="contact-name" label="Full name" />
-                <Field id="contact-email" label="Email address" type="email" />
-              </div>
-              <div className="mt-5">
-                <Field id="contact-subject" label="Subject" />
-              </div>
-              <div className="mt-5">
-                <label htmlFor="contact-message" className="text-sm font-semibold">
-                  Message
-                </label>
-                <textarea
-                  id="contact-message"
-                  rows={5}
-                  required
-                  className="mt-2 w-full rounded-md border border-input bg-background px-4 py-3 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                />
-              </div>
-              <Button type="submit" className="mt-6 w-full">
-                Send message
-              </Button>
-            </form>
+            <ContactForm />
           </Reveal>
         </div>
       </Section>
@@ -145,7 +122,117 @@ function ContactPage() {
   );
 }
 
-function Field({ id, label, type = "text" }: { id: string; label: string; type?: string }) {
+function ContactForm() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
+  const [website, setWebsite] = useState("");
+  const [sent, setSent] = useState(false);
+  const { submit, pending, error } = useFormSubmit();
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const ok = await submit({ kind: "contact", name, email, subject, message, website });
+    if (ok) {
+      setSent(true);
+      setName("");
+      setEmail("");
+      setSubject("");
+      setMessage("");
+    }
+  }
+
+  if (sent) {
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        className="rounded-xl border border-border bg-card p-8 text-center"
+      >
+        <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-cmda-green text-primary-foreground">
+          <Check className="size-6" aria-hidden="true" />
+        </span>
+        <h3 className="mt-5 font-display text-xl font-extrabold">Message sent</h3>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Thank you. Our secretariat team will reply to you by email, usually within two working
+          days.
+        </p>
+        <Button type="button" variant="outline" className="mt-6" onClick={() => setSent(false)}>
+          Send another message
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      className="relative rounded-xl border border-border bg-card p-8"
+      onSubmit={handleSubmit}
+      aria-label="Contact form"
+    >
+      <HoneypotField value={website} onChange={setWebsite} />
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field
+          id="contact-name"
+          label="Full name"
+          value={name}
+          onChange={setName}
+          autoComplete="name"
+        />
+        <Field
+          id="contact-email"
+          label="Email address"
+          type="email"
+          value={email}
+          onChange={setEmail}
+          autoComplete="email"
+        />
+      </div>
+      <div className="mt-5">
+        <Field id="contact-subject" label="Subject" value={subject} onChange={setSubject} />
+      </div>
+      <div className="mt-5">
+        <label htmlFor="contact-message" className="text-sm font-semibold">
+          Message
+        </label>
+        <textarea
+          id="contact-message"
+          rows={5}
+          required
+          maxLength={5000}
+          value={message}
+          onChange={(event) => setMessage(event.target.value)}
+          className="mt-2 w-full rounded-md border border-input bg-background px-4 py-3 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        />
+      </div>
+      {error ? (
+        <p role="alert" className="mt-4 text-sm font-medium text-destructive">
+          {error}
+        </p>
+      ) : null}
+      <Button type="submit" className="mt-6 w-full" disabled={pending}>
+        {pending ? "Sending…" : "Send message"}
+      </Button>
+    </form>
+  );
+}
+
+function Field({
+  id,
+  label,
+  value,
+  onChange,
+  type = "text",
+  autoComplete,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  type?: string;
+  autoComplete?: string;
+}) {
   return (
     <div>
       <label htmlFor={id} className="text-sm font-semibold">
@@ -155,6 +242,9 @@ function Field({ id, label, type = "text" }: { id: string; label: string; type?:
         id={id}
         type={type}
         required
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        autoComplete={autoComplete}
         className="mt-2 h-11 w-full rounded-md border border-input bg-background px-4 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       />
     </div>
