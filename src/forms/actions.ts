@@ -1,6 +1,7 @@
 import { getRequest } from "@tanstack/react-start/server";
 import { query } from "../admin/db/client";
 import { notifyStaff } from "./notify";
+import { ensureSubmissionsTable } from "./table";
 import { validateSubmission } from "./validate";
 
 export interface SubmitFormResult {
@@ -51,6 +52,7 @@ export async function submitForm(input: unknown): Promise<SubmitFormResult> {
 
   const { ip, origin } = requestInfo();
   try {
+    await ensureSubmissionsTable();
     const ipHash = await hashIp(ip);
     if (ipHash) {
       const recent = await query<{ c: number }>(

@@ -3,6 +3,7 @@ import { getCurrentActor, type CurrentActorResult } from "../auth/actions";
 import { recordAudit } from "../audit/record";
 import type { PermissionKey } from "../rbac/permissions";
 import { isSubmissionKind } from "../../forms/validate";
+import { ensureSubmissionsTable } from "../../forms/table";
 import type { SubmissionListResult, SubmissionRow, SubmissionMutationResult } from "./types";
 
 const PAGE_LIMIT = 300;
@@ -68,6 +69,7 @@ export async function listSubmissions(input: { kind?: unknown }): Promise<Submis
   }
   const kind = isSubmissionKind(input?.kind) ? input.kind : null;
   try {
+    await ensureSubmissionsTable();
     const [rows, counts] = await Promise.all([
       query<DbRow>(
         `select s.id, s.kind, s.name, s.email, s.phone, s.subject, s.message, s.details,
