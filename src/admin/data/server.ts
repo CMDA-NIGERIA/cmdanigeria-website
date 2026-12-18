@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import type { BulkImportResult, BulkImportRow } from "./bulk-import";
 
 export interface AdminRoleSummary {
   key: string;
@@ -123,4 +124,11 @@ export const setUserActiveAction = createServerFn({ method: "POST", strict: fals
   .handler(async ({ data }): Promise<MutationSummary> => {
     const { setUserActive } = await import("./actions");
     return setUserActive(data);
+  });
+
+export const bulkImportChapterAdminsAction = createServerFn({ method: "POST", strict: false })
+  .validator((input: { rows: BulkImportRow[] }) => input)
+  .handler(async ({ data }): Promise<BulkImportResult> => {
+    const { bulkImportChapterAdmins } = await import("./actions");
+    return bulkImportChapterAdmins(data);
   });

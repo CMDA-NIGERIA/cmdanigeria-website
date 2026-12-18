@@ -22,6 +22,7 @@ import {
   DASHBOARD_STATS_QUERY,
   DOCUMENT_COUNT_QUERY,
   MEDIA_QUERY,
+  MY_CHAPTER_NAMES_QUERY,
   MY_CHAPTER_QUERY,
   PAGE_SECTIONS_QUERY,
 } from "./queries";
@@ -212,6 +213,7 @@ function emptyMyChapter(): MyChapterPayload {
       gallery: 0,
       resources: 0,
     },
+    chapters: [],
   };
 }
 
@@ -273,29 +275,51 @@ function parseSocial(raw: unknown): MyChapterPayload["socialLinks"] {
   };
 }
 
-export async function getMyChapter(): Promise<MyChapterPayload> {
+export async function getMyChapter(requestedSlug?: string): Promise<MyChapterPayload> {
   const empty = emptyMyChapter();
   try {
     const session = await requireActor();
     assertPermission(session, "chapters.read");
-    const grant = grantsFromRoles(session.roles).find((entry) => entry.chapterSlug);
-    if (!grant?.chapterSlug) return empty;
+    const chapterGrants = grantsFromRoles(session.roles).filter((entry) => entry.chapterSlug);
+    const slugs = [...new Set(chapterGrants.map((entry) => entry.chapterSlug as string))];
+    if (slugs.length === 0) return empty;
+    // Only a chapter the actor holds a grant for is ever loaded.
+    const activeSlug =
+      typeof requestedSlug === "string" && slugs.includes(requestedSlug)
+        ? requestedSlug
+        : (slugs[0] as string);
+    const grant = chapterGrants.find((entry) => entry.chapterSlug === activeSlug);
 
     const client = getClient();
     if (!client) return empty;
 
-    const row = await client.fetch<MyChapterRow | null>(MY_CHAPTER_QUERY, {
-      slug: grant.chapterSlug,
-    });
-    if (!row || typeof row.slug !== "string" || !row.slug) return empty;
+    const [row, nameRows] = await Promise.all([
+      client.fetch<MyChapterRow | null>(MY_CHAPTER_QUERY, { slug: activeSlug }),
+      slugs.length > 1
+        ? client.fetch<{ slug?: unknown; name?: unknown }[] | null>(MY_CHAPTER_NAMES_QUERY, {
+            slugs,
+          })
+        : Promise.resolve(null),
+    ]);
+    const names = new Map<string, string | null>();
+    for (const entry of nameRows ?? []) {
+      if (typeof entry.slug === "string") names.set(entry.slug, str(entry.name));
+    }
+    if (row && !names.has(activeSlug)) names.set(activeSlug, str(row.name));
+    const chapters = slugs
+      .map((slug) => ({ slug, name: names.get(slug) ?? null }))
+      .sort((a, b) => (a.name ?? a.slug).localeCompare(b.name ?? b.slug));
+
+    if (!row || typeof row.slug !== "string" || !row.slug) return { ...empty, chapters };
     const slug: string = row.slug;
 
     return {
       ok: true,
+      chapters,
       id: str(row._id),
       slug,
       name: str(row.name),
-      arm: str(row.arm) ?? grant.arm ?? null,
+      arm: str(row.arm) ?? grant?.arm ?? null,
       institution: str(row.institution),
       location: str(row.location),
       country: str(row.country),
@@ -567,6 +591,9 @@ export async function getAdminSettings(): Promise<SettingsPayload> {
       usersCount: userCount?.c ?? 0,
     },
     documentCounts,
+    chapterAdmins: hasSystemGrant(session.actor)
+      ? await (await import("./readiness")).getChapterAdminReadiness()
+      : null,
   };
 }
 

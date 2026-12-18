@@ -20,6 +20,13 @@ import {
   canAssignRole,
 } from "../rbac/assignment";
 import { getOrgOptions } from "../content/org";
+import {
+  BULK_IMPORT_MAX_ROWS,
+  generateTemporaryPassword,
+  matchChapter,
+  type BulkImportResult,
+  type BulkImportResultRow,
+} from "./bulk-import";
 import type { PermissionKey } from "../rbac/permissions";
 import type { CurrentActorResult } from "../auth/actions";
 
@@ -795,4 +802,168 @@ export async function getUserManagementOptions(): Promise<UserManagementOptions>
       canAssignRole(actor, "region_admin", { arm: "global", regionSlug: region.slug }),
     ),
   };
+}
+
+/**
+ * Create chapter-admin accounts in bulk. Each row runs the same checks as a
+ * single create/grant (role, scope, target-in-scope), so an arm admin can only
+ * onboard admins for chapters in their own arm. New accounts get a random
+ * temporary password, returned once so the caller can hand it out.
+ */
+export async function bulkImportChapterAdmins(input: {
+  rows?: unknown;
+}): Promise<BulkImportResult> {
+  const session = await requireActor();
+  try {
+    assertPermission(session, "users.write");
+    assertPermission(session, "users.assign_roles");
+  } catch (error) {
+    if (error instanceof AuthorizationError) {
+      await recordAudit({
+        actorUserId: session.user.id,
+        action: "user.bulk_import",
+        targetType: "admin_user",
+        outcome: "denied",
+        reason: error.reason,
+      });
+      return { ok: false, error: messageFor(error.reason), results: [] };
+    }
+    throw error;
+  }
+
+  const rawRows = Array.isArray(input?.rows) ? input.rows : [];
+  if (rawRows.length === 0 || rawRows.length > BULK_IMPORT_MAX_ROWS) {
+    return {
+      ok: false,
+      error: `Paste between 1 and ${BULK_IMPORT_MAX_ROWS} admins.`,
+      results: [],
+    };
+  }
+
+  const org = await getOrgOptions();
+  const roleId = await requireRoleRow("chapter_admin", session.user.id).catch(() => null);
+  if (!roleId) return { ok: false, error: messageFor("unknown_role"), results: [] };
+
+  const results: BulkImportResultRow[] = [];
+  for (const [index, raw] of rawRows.entries()) {
+    const record = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+    const line = typeof record["line"] === "number" ? record["line"] : index + 1;
+    const name = typeof record["name"] === "string" ? record["name"].trim() : "";
+    const email = typeof record["email"] === "string" ? record["email"].trim().toLowerCase() : "";
+    const typedChapter = typeof record["chapter"] === "string" ? record["chapter"] : "";
+    const base = { line, name, email, chapterSlug: null, chapterName: null };
+
+    if (
+      !name ||
+      name.length > 255 ||
+      email.length > 254 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    ) {
+      results.push({ ...base, status: "error", message: "Check the name and email." });
+      continue;
+    }
+    const chapter = matchChapter(typedChapter, org.chapters);
+    if (!chapter) {
+      results.push({
+        ...base,
+        status: "error",
+        message: `No chapter matches “${typedChapter}”. Use the chapter's web address (slug) or exact name.`,
+      });
+      continue;
+    }
+    const row = { ...base, chapterSlug: chapter.slug, chapterName: chapter.name };
+    const scope: Scope = { arm: chapter.arm as ArmKey, chapterSlug: chapter.slug };
+
+    try {
+      assertValidScopeForRole(session.actor, "chapter_admin", scope);
+      assertCanAssignRole(session.actor, "chapter_admin", scope);
+
+      const existing = await query<{ id: string }>(
+        "select id from admin_users where email = $1 limit 1",
+        [email],
+      );
+      const existingId = existing[0]?.id;
+
+      if (existingId) {
+        const target = await loadTargetGrants(existingId, session.user.id);
+        assertTargetInScope(session.actor, target.grants);
+        const inserted = await query<{ user_id: string }>(
+          `insert into admin_user_roles (user_id, role_id, arm, region_slug, chapter_slug)
+           values ($1, $2, $3, null, $4)
+           on conflict (user_id, role_id, arm, region_slug, chapter_slug) do nothing
+           returning user_id as "user_id"`,
+          [existingId, roleId, scope.arm, scope.chapterSlug],
+        );
+        if (!inserted.length) {
+          results.push({
+            ...row,
+            status: "already_admin",
+            message: "Already an admin of this chapter. Password unchanged.",
+          });
+          continue;
+        }
+        await recordAudit({
+          actorUserId: session.user.id,
+          action: "user.role_grant",
+          targetType: "admin_user",
+          targetId: existingId,
+          scope,
+          outcome: "success",
+          reason: "bulk_import",
+        });
+        results.push({
+          ...row,
+          status: "role_added",
+          message: "Existing account: chapter added. They keep their current password.",
+        });
+        continue;
+      }
+
+      const temporaryPassword = generateTemporaryPassword({ email, name });
+      const passwordHash = await hashPassword(temporaryPassword);
+      const created = await query<{ user_id: string }>(
+        `with new_user as (
+           insert into admin_users (email, name, password_hash, is_active)
+           values ($1, $2, $3, true)
+           returning id
+         )
+         insert into admin_user_roles (user_id, role_id, arm, region_slug, chapter_slug)
+         select u.id, $4, $5, null, $6
+         from new_user u
+         returning user_id as "user_id"`,
+        [email, name, passwordHash, roleId, scope.arm, scope.chapterSlug],
+      );
+      const createdId = created[0]?.user_id ?? null;
+      await recordAudit({
+        actorUserId: session.user.id,
+        action: "user.create",
+        targetType: "admin_user",
+        targetId: createdId,
+        scope,
+        outcome: "success",
+        reason: "bulk_import",
+      });
+      results.push({ ...row, status: "created", temporaryPassword });
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        results.push({ ...row, status: "error", message: "That email was just taken. Try again." });
+        continue;
+      }
+      if (error instanceof AuthorizationError) {
+        await recordAudit({
+          actorUserId: session.user.id,
+          action: "user.bulk_import",
+          targetType: "admin_user",
+          scope,
+          outcome: "denied",
+          reason: error.reason,
+        });
+        results.push({ ...row, status: "error", message: messageFor(error.reason) });
+        continue;
+      }
+      console.error("[admin:users] bulk import row failed", error);
+      results.push({ ...row, status: "error", message: "Something went wrong with this row." });
+    }
+  }
+  return { ok: true, results };
 }

@@ -61,6 +61,8 @@ import {
   useCreateContent,
   useUpdateContent,
 } from "./admin-content";
+import { CHAPTER_LOCKED_FIELDS, chapterFieldsLocked } from "@/admin/content/chapter-locks";
+import { useAdminSession } from "./admin-session";
 import { UnitMultiSelect } from "./UnitMultiSelect";
 import { MediaField } from "./MediaField";
 import { BlocksField } from "./BlocksField";
@@ -132,12 +134,27 @@ export function ContentEditorDialog({
   noun = "item",
 }: ContentEditorDialogProps) {
   const isCreate = item === null;
-  const fields = useMemo(() => formFieldsFor(module), [module]);
+  const sessionQuery = useAdminSession();
+  // Chapter admins edit their page but not the chapter's slug, arm, order or
+  // visibility — the server refuses those too (see chapter-locks.ts).
+  const chapterLocked =
+    module === "chapters" &&
+    !isCreate &&
+    chapterFieldsLocked(
+      (sessionQuery.data?.roles ?? []).map((entry) => ({ role: entry.key, scope: entry.scope })),
+      item?.arm ?? null,
+    );
+  const fields = useMemo(() => {
+    const all = formFieldsFor(module);
+    if (!chapterLocked) return all;
+    const locked = new Set<string>(CHAPTER_LOCKED_FIELDS);
+    return all.filter((field) => !locked.has(field.name));
+  }, [module, chapterLocked]);
   const config = MODULE_MUTATIONS[module];
   const supportsPublication = config.publication;
   // Self-unit types (chapters, regions) scope themselves, so only chapters —
   // which pick an arm — get a scope editor.
-  const showsScope = !config.selfUnit || config.allowed.includes("arm");
+  const showsScope = (!config.selfUnit || config.allowed.includes("arm")) && !chapterLocked;
 
   const docQuery = useContentDoc(module, item?.id ?? null, open && !isCreate);
   const optionsQuery = useContentScopeOptions(open);

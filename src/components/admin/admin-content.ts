@@ -51,10 +51,11 @@ export function useContentModule(module: ContentModuleKey) {
   });
 }
 
-export function useMyChapter(enabled: boolean) {
+/** `slug` picks one of the actor's chapters; omitted, the server uses their first. */
+export function useMyChapter(enabled: boolean, slug?: string) {
   return useQuery({
-    queryKey: ["admin-my-chapter"] as const,
-    queryFn: () => getMyChapterAction(),
+    queryKey: ["admin-my-chapter", slug ?? null] as const,
+    queryFn: () => getMyChapterAction({ data: slug }),
     staleTime: 60_000,
     retry: false,
     enabled,

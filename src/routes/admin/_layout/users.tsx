@@ -2,7 +2,9 @@
 
 import { useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { UserPlus, Users, X } from "lucide-react";
+import { Upload, UserPlus, Users, X } from "lucide-react";
+
+import { BulkImportDialog } from "@/components/admin/BulkImportDialog";
 
 import { PASSWORD_POLICY_MIN_LENGTH } from "@/admin/auth/password-policy";
 
@@ -107,6 +109,7 @@ function AdminUsersPage() {
   const toggleMutation = useSetUserActive();
 
   const [dialog, setDialog] = useState<DialogState>({ open: false });
+  const [bulkOpen, setBulkOpen] = useState(false);
   const [seq, setSeq] = useState(0);
   const [formError, setFormError] = useState<string | null>(null);
   const [rowError, setRowError] = useState<string | null>(null);
@@ -124,6 +127,11 @@ function AdminUsersPage() {
   const canDeactivate = session.data?.permissions.includes("users.delete") === true;
   const assignableRoles = options.data?.assignableRoles ?? [];
   const assignableArms = options.data?.assignableArms ?? [];
+  const canBulkImport =
+    canAssignRoles &&
+    session.data?.permissions.includes("users.write") === true &&
+    assignableRoles.some((role) => role.key === "chapter_admin") &&
+    (options.data?.chapters.length ?? 0) > 0;
 
   if (!canViewUsers) {
     return (
@@ -305,13 +313,27 @@ function AdminUsersPage() {
             Accounts that can sign in to the CMDA Nigeria admin console.
           </p>
         </div>
-        {canAssignRoles && assignableRoles.length > 0 ? (
-          <Button onClick={openCreate}>
-            <UserPlus className="mr-2 h-4 w-4" />
-            New administrator
-          </Button>
-        ) : null}
+        <div className="flex flex-wrap gap-2">
+          {canBulkImport ? (
+            <Button variant="outline" onClick={() => setBulkOpen(true)}>
+              <Upload className="mr-2 h-4 w-4" />
+              Bulk add chapter admins
+            </Button>
+          ) : null}
+          {canAssignRoles && assignableRoles.length > 0 ? (
+            <Button onClick={openCreate}>
+              <UserPlus className="mr-2 h-4 w-4" />
+              New administrator
+            </Button>
+          ) : null}
+        </div>
       </div>
+
+      <BulkImportDialog
+        open={bulkOpen}
+        onOpenChange={setBulkOpen}
+        chapters={options.data?.chapters ?? []}
+      />
 
       {rowError ? (
         <Alert variant="destructive">

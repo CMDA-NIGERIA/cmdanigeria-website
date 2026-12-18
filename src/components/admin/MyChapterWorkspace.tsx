@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Building2,
   CalendarDays,
@@ -17,10 +17,17 @@ import { Link } from "@tanstack/react-router";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMyChapter } from "./admin-content";
 import { ContentEditorDialog } from "./ContentEditorDialog";
-import type { ContentItem } from "@/admin/content/types";
+import type { ContentItem, MyChapterOption } from "@/admin/content/types";
 
 const COUNT_LINKS = [
   { key: "leaders", label: "Leaders", to: "/admin/leadership", icon: UsersRound },
@@ -39,11 +46,68 @@ function StatTile({ label, value }: { label: string; value: string }) {
   );
 }
 
+const SELECTED_KEY = "cmda-admin-my-chapter";
+
+function readSelected(): string | undefined {
+  try {
+    return window.localStorage.getItem(SELECTED_KEY) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function ChapterSwitcher({
+  chapters,
+  value,
+  onChange,
+}: {
+  chapters: MyChapterOption[];
+  value: string | null;
+  onChange: (slug: string) => void;
+}) {
+  if (chapters.length < 2) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <span className="text-sm text-muted-foreground">
+        You manage {chapters.length} chapters. Showing:
+      </span>
+      <Select value={value ?? ""} onValueChange={onChange}>
+        <SelectTrigger className="w-72" aria-label="Choose a chapter to manage">
+          <SelectValue placeholder="Choose a chapter" />
+        </SelectTrigger>
+        <SelectContent>
+          {chapters.map((entry) => (
+            <SelectItem key={entry.slug} value={entry.slug}>
+              {entry.name ?? entry.slug}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+
 export function MyChapterWorkspace() {
-  const query = useMyChapter(true);
+  // The server ignores a remembered slug the actor no longer holds a grant for.
+  // Read after mount so the server render and first client render agree.
+  const [selected, setSelected] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    const remembered = readSelected();
+    if (remembered) setSelected(remembered);
+  }, []);
+  const query = useMyChapter(true, selected);
   const chapter = query.data;
   const loading = query.isLoading;
   const [editorOpen, setEditorOpen] = useState(false);
+
+  function choose(slug: string) {
+    setSelected(slug);
+    try {
+      window.localStorage.setItem(SELECTED_KEY, slug);
+    } catch {
+      // Remembering the choice is a convenience only.
+    }
+  }
 
   const item: ContentItem | null = useMemo(() => {
     if (!chapter?.ok || !chapter.id) return null;
@@ -75,16 +139,34 @@ export function MyChapterWorkspace() {
   }
 
   if (!chapter?.ok) {
+    const granted = chapter?.chapters ?? [];
+    const missing = granted.find((entry) => entry.slug === selected) ?? granted[0];
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>No chapter assigned</CardTitle>
-          <CardDescription>
-            Your account does not have a chapter grant, so there is nothing to manage here yet. Ask
-            a super admin to assign you as a chapter admin.
-          </CardDescription>
-        </CardHeader>
-      </Card>
+      <div className="space-y-6">
+        <ChapterSwitcher chapters={granted} value={missing?.slug ?? null} onChange={choose} />
+        <Card>
+          <CardHeader>
+            {missing ? (
+              <>
+                <CardTitle>Chapter page not found</CardTitle>
+                <CardDescription>
+                  You are assigned to the chapter “{missing.slug}”, but no published chapter with
+                  that web address exists in the CMS. Ask a super admin to create the chapter, or to
+                  fix the chapter on your role so it matches the chapter's web address.
+                </CardDescription>
+              </>
+            ) : (
+              <>
+                <CardTitle>No chapter assigned</CardTitle>
+                <CardDescription>
+                  Your account does not have a chapter grant, so there is nothing to manage here
+                  yet. Ask a super admin to assign you as a chapter admin.
+                </CardDescription>
+              </>
+            )}
+          </CardHeader>
+        </Card>
+      </div>
     );
   }
 
@@ -92,6 +174,7 @@ export function MyChapterWorkspace() {
 
   return (
     <div className="space-y-6">
+      <ChapterSwitcher chapters={chapter.chapters} value={chapter.slug} onChange={choose} />
       <Card>
         <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
           <div className="space-y-1.5">

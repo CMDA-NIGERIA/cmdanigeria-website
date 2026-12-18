@@ -9,6 +9,7 @@ import { PAGE_SECTIONS_STORED_QUERY } from "./queries";
 import { buildScopeMeta, strArray } from "./scope";
 import { actorCoversDoc, deriveWriteScope, type CoverOrg } from "./cover";
 import { loadCoverOrg } from "./cover-org";
+import { chapterFieldsLocked, lockedChapterFieldsIn } from "./chapter-locks";
 import {
   ContentInputError,
   applyPageSections,
@@ -55,6 +56,8 @@ const CONTENT_MESSAGES: Record<string, string> = {
   slug_taken: "Another item already uses that web address.",
   no_write_client: "The content store is not configured for dashboard writes.",
   publication_unsupported: "Publication status is not managed for this item type.",
+  chapter_field_locked:
+    "Only an arm or super admin can change a chapter's web address, arm, display order or visibility.",
 };
 
 function messageFor(reason: string): string {
@@ -93,7 +96,10 @@ async function failContent(
         targetType: config.type,
         targetId,
         scope,
-        outcome: error.reason === "coverage_denied" ? "denied" : "error",
+        outcome:
+          error.reason === "coverage_denied" || error.reason === "chapter_field_locked"
+            ? "denied"
+            : "error",
         reason: error.reason,
       });
     }
@@ -462,6 +468,18 @@ export async function updateContent(input: UpdateContentInput): Promise<ContentM
     }
     if (!actorCoversDoc(authorized.actor, meta, org, selfSlug)) {
       throw new ContentMutationError("coverage_denied");
+    }
+    // A chapter admin edits their page, not the chapter's place in the
+    // organisation: slug, arm, order and visibility need an arm-wide grant.
+    if (
+      config.type === "chapter" &&
+      lockedChapterFieldsIn(fields).length > 0 &&
+      chapterFieldsLocked(
+        authorized.actor.roles.map((pair) => ({ role: pair.roleKey, scope: pair.scope })),
+        current.meta.arm,
+      )
+    ) {
+      throw new ContentMutationError("chapter_field_locked");
     }
 
     const set: Record<string, unknown> = {};

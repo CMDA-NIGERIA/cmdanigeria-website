@@ -18,6 +18,7 @@ import {
 import { useAdminSettings } from "./admin-content";
 import { hasPermission, useAdminSession } from "./admin-session";
 import { NoAccess } from "./NoAccess";
+import type { ChapterAdminReadiness } from "@/admin/content/types";
 
 function StatusRow({
   label,
@@ -52,6 +53,99 @@ function StatusRow({
         )}
       </TableCell>
     </TableRow>
+  );
+}
+
+function CheckLine({ ok, title, detail }: { ok: boolean; title: string; detail: string }) {
+  return (
+    <div className="flex items-start gap-3">
+      {ok ? (
+        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-label="OK" />
+      ) : (
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-label="Problem" />
+      )}
+      <div>
+        <p className="text-sm font-medium">{title}</p>
+        <p className="text-xs text-muted-foreground">{detail}</p>
+      </div>
+    </div>
+  );
+}
+
+const WRITE_DETAIL: Record<ChapterAdminReadiness["writeAccess"], string> = {
+  ok: "A test save was accepted by the CMS (dry run, nothing was changed).",
+  denied: "The CMS refused a test save, so dashboard edits will fail.",
+  missing_token:
+    "SANITY_WRITE_TOKEN is not set on the server, so dashboard edits will fail. Add it in the hosting environment variables.",
+  untested: "Could not run the test save.",
+};
+
+function ChapterAdminReadinessCard({ data }: { data: ChapterAdminReadiness }) {
+  const allCovered = data.chapterCount > 0 && data.chaptersWithoutAdmin.length === 0;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Chapter admin readiness</CardTitle>
+        <CardDescription>
+          Whether chapter admins can sign in and update their chapter pages on this deployment.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <CheckLine
+          ok={data.writeAccess === "ok"}
+          title="Saving to the CMS"
+          detail={
+            data.writeError
+              ? `${WRITE_DETAIL[data.writeAccess]} ${data.writeError}`
+              : WRITE_DETAIL[data.writeAccess]
+          }
+        />
+        <CheckLine
+          ok={data.roleConfigured}
+          title="Chapter Admin role"
+          detail={
+            data.roleConfigured
+              ? "The role exists in the admin database."
+              : "The role is missing. Run `npm run admin:migrate` against the admin database."
+          }
+        />
+        <CheckLine
+          ok={allCovered}
+          title="Chapters with an admin"
+          detail={`${data.chaptersWithAdmin} of ${data.chapterCount} chapters have at least one active chapter admin.`}
+        />
+        {data.orphanGrants.length > 0 ? (
+          <CheckLine
+            ok={false}
+            title="Roles pointing at missing chapters"
+            detail={`These chapter admin roles name a chapter that isn't in the CMS: ${data.orphanGrants.join(", ")}. Revoke them or recreate the chapter.`}
+          />
+        ) : null}
+        {data.chaptersWithoutAdmin.length > 0 ? (
+          <details className="rounded-md border p-3 text-sm">
+            <summary className="cursor-pointer font-medium">
+              Chapters without an admin ({data.chaptersWithoutAdmin.length})
+            </summary>
+            <div className="mt-2 max-h-56 overflow-y-auto">
+              <table className="w-full text-xs">
+                <tbody>
+                  {data.chaptersWithoutAdmin.map((chapter) => (
+                    <tr key={chapter.slug} className="border-b last:border-0">
+                      <td className="py-1 pr-3">{chapter.name}</td>
+                      <td className="py-1 pr-3 font-mono">{chapter.slug}</td>
+                      <td className="py-1 capitalize text-muted-foreground">{chapter.arm}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Add admins from Administrators → Bulk add chapter admins.
+            </p>
+          </details>
+        ) : null}
+      </CardContent>
+    </Card>
   );
 }
 
@@ -144,6 +238,10 @@ export function AdminSettings() {
           )}
         </CardContent>
       </Card>
+
+      {query.data?.chapterAdmins ? (
+        <ChapterAdminReadinessCard data={query.data.chapterAdmins} />
+      ) : null}
 
       <Card>
         <CardHeader>

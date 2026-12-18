@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   assignRoleAction,
+  bulkImportChapterAdminsAction,
   createAdminUserAction,
   getAdminOverviewAction,
   getUserManagementOptionsAction,
@@ -14,6 +15,7 @@ import {
   type RoleScopeRequest,
   type UserManagementOptionsSummary,
 } from "@/admin/data/server";
+import type { BulkImportRow } from "@/admin/data/bulk-import";
 
 export function useAdminOverview() {
   return useQuery({
@@ -89,6 +91,14 @@ export function useSetUserActive() {
   return useMutation({
     mutationFn: (input: { userId: string; isActive: boolean }) =>
       setUserActiveAction({ data: input }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useBulkImportChapterAdmins() {
+  const invalidate = useInvalidateUserQueries();
+  return useMutation({
+    mutationFn: (rows: BulkImportRow[]) => bulkImportChapterAdminsAction({ data: { rows } }),
     onSuccess: invalidate,
   });
 }

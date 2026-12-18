@@ -86,12 +86,14 @@ export const getMediaLibraryAction = createServerFn({ method: "GET", strict: fal
   },
 );
 
-export const getMyChapterAction = createServerFn({ method: "GET", strict: false }).handler(
-  async (): Promise<MyChapterPayload> => {
+export const getMyChapterAction = createServerFn({ method: "GET", strict: false })
+  .validator((slug: string | undefined) =>
+    typeof slug === "string" && slug.length > 0 && slug.length <= 96 ? slug : undefined,
+  )
+  .handler(async ({ data: slug }): Promise<MyChapterPayload> => {
     const { getMyChapter } = await import("./actions");
-    return getMyChapter();
-  },
-);
+    return getMyChapter(slug);
+  });
 
 export const getContentDocAction = createServerFn({ method: "GET", strict: false })
   .validator((data: ContentDocInput) => data)

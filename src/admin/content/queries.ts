@@ -194,6 +194,12 @@ export const MEDIA_QUERY = `{
   }
 }`;
 
+/** Display names for the chapters a multi-chapter admin can switch between. */
+export const MY_CHAPTER_NAMES_QUERY = `*[_type == "chapter" && slug.current in $slugs && !(_id in path("drafts.**"))]{
+  "slug": slug.current,
+  name
+}`;
+
 export const MY_CHAPTER_QUERY = `*[_type == "chapter" && slug.current == $slug && !(_id in path("drafts.**"))][0]{
   _id,
   "slug": slug.current,

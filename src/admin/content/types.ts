@@ -129,6 +129,13 @@ export interface MyChapterPayload {
   contactInfo: MyChapterContact | null;
   socialLinks: MyChapterSocial | null;
   counts: MyChapterCounts;
+  /** Every chapter the actor administers, so a multi-chapter admin can switch. */
+  chapters: MyChapterOption[];
+}
+
+export interface MyChapterOption {
+  slug: string;
+  name: string | null;
 }
 
 export interface MediaAsset {
@@ -162,6 +169,21 @@ export interface SettingsPayload {
     usersCount: number;
   };
   documentCounts: { type: string; label: string; count: number }[];
+  /** Only for system-wide admins: whether chapter admins can edit on this deployment. */
+  chapterAdmins: ChapterAdminReadiness | null;
+}
+
+export interface ChapterAdminReadiness {
+  /** Result of a dry-run CMS write with the server's write token. */
+  writeAccess: "ok" | "denied" | "missing_token" | "untested";
+  writeError: string | null;
+  /** The admin migration has created the chapter_admin role. */
+  roleConfigured: boolean;
+  chapterCount: number;
+  chaptersWithAdmin: number;
+  chaptersWithoutAdmin: { slug: string; name: string; arm: string }[];
+  /** Chapter-admin grants whose chapter slug no longer exists in the CMS. */
+  orphanGrants: string[];
 }
 
 export interface ScopeGrant {
