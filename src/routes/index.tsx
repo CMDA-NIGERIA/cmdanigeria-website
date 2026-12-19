@@ -86,13 +86,25 @@ function Index() {
           <div className="flex items-center justify-center gap-4">
             <p className="eyebrow text-gold">Get involved</p>
           </div>
-          <h2 className="display-2 mt-6 text-balance">
-            Join the fellowship, or help send one more healthcare worker
-          </h2>
+          <h2 className="display-2 mt-6 text-balance">Join us in caring for the whole man</h2>
           <p className="lede mt-6 text-primary-foreground/75">
-            Membership opens the door to mentorship, missions and continuing education. Giving keeps
-            our outreaches moving into underserved communities.
+            Become a member and grow through calling, equipping, fellowship and service, or become a
+            vision partner and support our missions, outreaches and projects as we establish a
+            Christian witness in every community in Nigeria and beyond.
           </p>
+          <ul
+            className="mt-8 flex flex-wrap justify-center gap-2"
+            aria-label="Ways to get involved"
+          >
+            {["Give", "Pray", "Intern", "Plan", "Sponsor", "Volunteer", "Mentor"].map((way) => (
+              <li
+                key={way}
+                className="rounded-full border border-primary-foreground/25 px-4 py-1.5 text-sm font-semibold text-primary-foreground/90"
+              >
+                {way}
+              </li>
+            ))}
+          </ul>
           <div className="mt-10 flex flex-wrap justify-center gap-4">
             <Link
               to="/membership"
