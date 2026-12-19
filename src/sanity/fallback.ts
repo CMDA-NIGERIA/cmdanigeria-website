@@ -1093,7 +1093,7 @@ const fallbackManagementTeam: LeaderRecord[] = [
     chapter: "FCT-Gwagwalada Chapter",
     country: "Nigeria",
     headshot: {
-      asset: { url: "/images/leaders/alex-etubi-ibrahim.png" },
+      asset: { url: "/images/leaders/dr-etubi-alex-ibrahim.jpg" },
       alt: "Dr. Etubi Alex Ibrahim",
     },
     order: 3,
@@ -1207,7 +1207,7 @@ const fallbackManagementTeam: LeaderRecord[] = [
     _id: "leader-mgmt-raymond-ogbaji",
     name: "Mr. Raymond Ogbaji",
     slug: { current: "mr-raymond-ogbaji" },
-    position: "Operations Lead / Secretariat Team Lead",
+    position: "Operations Lead",
     country: "Nigeria",
     headshot: {
       asset: { url: "/images/leaders/mr-raymond-ogbaji.png" },
