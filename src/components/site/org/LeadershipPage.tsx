@@ -63,7 +63,7 @@ export function LeadershipPage({ leadership }: { leadership: LeadershipTeams | n
   return (
     <>
       {/* Quick Jump Navigation Pill Bar */}
-      <section className="sticky top-20 z-20 border-y border-border/60 bg-background/90 px-6 py-3.5 backdrop-blur-md lg:px-10">
+      <section className="sticky top-16 xl:top-28 z-20 border-y border-border/60 bg-background/90 px-6 py-3.5 backdrop-blur-md lg:px-10">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center sm:justify-start gap-2.5">
           <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mr-1">
             Jump to:

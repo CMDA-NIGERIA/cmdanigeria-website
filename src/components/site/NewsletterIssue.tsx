@@ -43,7 +43,7 @@ const components: PortableTextComponents = {
     h2: ({ children, value }) => (
       <h2
         id={sectionId(value)}
-        className="mt-14 scroll-mt-28 border-t border-border pt-8 font-display text-2xl font-extrabold tracking-tight text-foreground lg:text-[1.85rem]"
+        className="mt-14 scroll-mt-24 xl:scroll-mt-36 border-t border-border pt-8 font-display text-2xl font-extrabold tracking-tight text-foreground lg:text-[1.85rem]"
       >
         {children}
       </h2>
@@ -51,7 +51,7 @@ const components: PortableTextComponents = {
     h3: ({ children, value }) => (
       <h3
         id={sectionId(value)}
-        className="mt-10 scroll-mt-28 font-display text-lg font-bold tracking-tight text-foreground lg:text-xl"
+        className="mt-10 scroll-mt-24 xl:scroll-mt-36 font-display text-lg font-bold tracking-tight text-foreground lg:text-xl"
       >
         {children}
       </h3>
@@ -283,7 +283,7 @@ export function NewsletterIssue({
             </div>
 
             <aside className="hidden lg:block">
-              <div className="sticky top-28 space-y-10">
+              <div className="sticky top-24 xl:top-36 space-y-10">
                 {headings.length > 0 ? (
                   <nav aria-label="In this issue">
                     <p className="eyebrow text-cmda-green">In this issue</p>

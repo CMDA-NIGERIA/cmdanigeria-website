@@ -186,28 +186,61 @@ export function SiteHeader({ transparent = false }: { transparent?: boolean }) {
     <header
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-all duration-500",
-        solid
-          ? "border-b border-border bg-background/85 backdrop-blur-xl"
-          : "border-b border-transparent",
+        solid ? "border-b border-border bg-background" : "border-b border-transparent",
       )}
     >
-      <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-6 px-6 py-4 lg:px-10">
+      {/* Upper header: logo and the two calls to action */}
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-6 px-6 lg:px-10">
         <Link to="/" className="flex items-center" aria-label="CMDA Nigeria home">
           <img
             src="/LOGO.png"
             alt="CMDA Nigeria logo"
             width={140}
             height={40}
-            className="h-14 w-auto object-contain"
+            className="h-12 w-auto object-contain"
           />
         </Link>
 
-        <nav className="hidden items-center gap-7 xl:flex" aria-label="Main">
+        <div className="flex items-center gap-3">
+          <div className="hidden items-center gap-3 sm:flex">
+            <Link
+              to="/membership"
+              className={cn(
+                buttonVariants({ variant: solid ? "outline" : "onDark", size: "sm" }),
+                "border-cmda-green text-cmda-green hover:bg-cmda-green hover:text-white",
+              )}
+            >
+              Become a Member
+            </Link>
+            <Link to="/give" className={cn(buttonVariants({ variant: "gold", size: "sm" }))}>
+              Donate
+            </Link>
+          </div>
+
+          <Button
+            variant={solid ? "ghost" : "onDark"}
+            size="sm"
+            className="xl:hidden"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <X /> : <Menu />}
+          </Button>
+        </div>
+      </div>
+
+      {/* Lower header: main navigation */}
+      <div className="hidden h-12 bg-primary text-primary-foreground xl:block">
+        <nav
+          className="mx-auto flex h-full w-full max-w-7xl items-center justify-center gap-8 px-6 lg:px-10"
+          aria-label="Main"
+        >
           {nav.map((item) =>
             item.mega ? (
               <div
                 key={item.to}
-                className="relative"
+                className="relative flex h-full items-center"
                 onMouseEnter={() => handleMegaEnter(item.to)}
                 onMouseLeave={handleMegaLeave}
               >
@@ -216,11 +249,10 @@ export function SiteHeader({ transparent = false }: { transparent?: boolean }) {
                   activeOptions={{ exact: false }}
                   activeProps={{
                     className:
-                      "opacity-100 underline decoration-cmda-green decoration-2 underline-offset-8",
+                      "opacity-100 underline decoration-white decoration-2 underline-offset-8",
                   }}
                   className={cn(
-                    "flex items-center gap-1 text-xs font-semibold transition-opacity hover:opacity-70",
-                    solid ? "text-foreground" : "text-primary-foreground",
+                    "flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-primary-foreground transition-opacity hover:opacity-80",
                   )}
                 >
                   {item.label}
@@ -236,7 +268,7 @@ export function SiteHeader({ transparent = false }: { transparent?: boolean }) {
                 {openMega === item.to && (
                   <div
                     className={cn(
-                      "absolute left-1/2 top-full z-50 mt-3 -translate-x-1/2 border border-border bg-background shadow-elegant",
+                      "absolute left-1/2 top-full z-50 -translate-x-1/2 border border-border bg-background shadow-elegant",
                       item.mega.columns.length === 1 ? "w-[480px]" : "w-[720px]",
                     )}
                   >
@@ -308,11 +340,10 @@ export function SiteHeader({ transparent = false }: { transparent?: boolean }) {
                 activeOptions={{ exact: item.to === "/" }}
                 activeProps={{
                   className:
-                    "opacity-100 underline decoration-cmda-green decoration-2 underline-offset-8",
+                    "opacity-100 underline decoration-white decoration-2 underline-offset-8",
                 }}
                 className={cn(
-                  "text-xs font-semibold transition-opacity hover:opacity-70",
-                  solid ? "text-foreground" : "text-primary-foreground",
+                  "text-xs font-semibold uppercase tracking-wide text-primary-foreground transition-opacity hover:opacity-80",
                 )}
               >
                 {item.label}
@@ -320,32 +351,6 @@ export function SiteHeader({ transparent = false }: { transparent?: boolean }) {
             ),
           )}
         </nav>
-
-        <div className="hidden items-center gap-3 xl:flex">
-          <Link
-            to="/membership"
-            className={cn(
-              buttonVariants({ variant: solid ? "outline" : "onDark" }),
-              "border-cmda-green text-cmda-green hover:bg-cmda-green hover:text-white",
-            )}
-          >
-            Become a Member
-          </Link>
-          <Link to="/give" className={cn(buttonVariants({ variant: "gold" }))}>
-            Donate
-          </Link>
-        </div>
-
-        <Button
-          variant={solid ? "ghost" : "onDark"}
-          size="sm"
-          className="xl:hidden"
-          aria-label={open ? "Close menu" : "Open menu"}
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? <X /> : <Menu />}
-        </Button>
       </div>
 
       {open && (

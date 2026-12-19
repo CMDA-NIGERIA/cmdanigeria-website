@@ -90,7 +90,7 @@ function EraCard({
           {/* Image side */}
           <div className={cn(!isLeft ? "md:order-2" : "md:order-1")}>
             {imageLabel && (
-              <div className="sticky top-28">
+              <div className="sticky top-24 xl:top-36">
                 <ImagePlaceholder label={imageLabel} />
               </div>
             )}
