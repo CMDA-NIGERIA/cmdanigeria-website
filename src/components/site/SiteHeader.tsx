@@ -171,6 +171,17 @@ export function SiteHeader({ transparent = false }: { transparent?: boolean }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // While the mobile menu is open, keep the page behind it still so swipes
+  // scroll the menu itself.
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
+
   const solid = scrolled || !transparent;
 
   const handleMegaEnter = (to: string) => {
@@ -359,7 +370,7 @@ export function SiteHeader({ transparent = false }: { transparent?: boolean }) {
       </div>
 
       {open && (
-        <div className="border-t border-border bg-background px-6 py-6 xl:hidden">
+        <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-border bg-background px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] xl:hidden">
           <nav className="flex flex-col gap-4" aria-label="Mobile">
             {nav.map((item) =>
               item.mega ? (
