@@ -72,7 +72,6 @@ function IfEhlPage() {
         <div className="grid items-center gap-16 lg:grid-cols-[1.2fr_1fr] lg:gap-24">
           <Reveal>
             <div className="flex items-center gap-4">
-              <span className="h-px w-10 bg-cmda-green" aria-hidden="true" />
               <p className="eyebrow text-cmda-green">About IfEHL</p>
             </div>
             <h2 className="display-2 mt-6 text-balance">

@@ -114,7 +114,6 @@ function StudentsArmPage() {
           <Reveal>
             <div className="space-y-6">
               <div className="flex items-center gap-4">
-                <span className="h-px w-10 bg-cmda-green" aria-hidden="true" />
                 <p className="eyebrow text-cmda-green">Our story</p>
               </div>
               <h2 className="display-2 text-balance">From 17 chapters to a nationwide movement</h2>

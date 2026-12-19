@@ -185,7 +185,6 @@ function DoctorsArmPage() {
           <Reveal className="order-1 lg:order-2" delay={120}>
             <div className="space-y-6">
               <div className="flex items-center gap-4">
-                <span className="h-px w-10 bg-cmda-green" aria-hidden="true" />
                 <p className="eyebrow text-cmda-green">Our story</p>
               </div>
               <h2 className="display-2 text-balance">

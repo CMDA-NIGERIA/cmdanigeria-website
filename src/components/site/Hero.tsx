@@ -194,7 +194,6 @@ export function Hero() {
         {/* ---------- Editorial column ---------- */}
         <div className="relative z-10 flex flex-col justify-center">
           <div className="flex items-center gap-4">
-            <span className="h-px w-14 bg-gold" aria-hidden="true" />
             <p className="eyebrow text-gold">
               Christian Medical and Dental Association of Nigeria (CMDA Nigeria)
             </p>

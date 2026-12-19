@@ -82,7 +82,6 @@ export function ImpactStats({ chapters }: { chapters?: ChapterCounts | null }) {
       <div ref={ref} className="mx-auto w-full max-w-7xl">
         <Reveal>
           <div className="flex items-center gap-4">
-            <span className="h-px w-12 bg-cmda-green" aria-hidden="true" />
             <p className="eyebrow text-cmda-green-light">Our footprint</p>
           </div>
           <h2 className="mt-5 max-w-2xl font-display text-3xl font-extrabold text-primary-foreground sm:text-4xl">

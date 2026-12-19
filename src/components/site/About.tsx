@@ -29,7 +29,6 @@ export function WhoWeAre() {
       <div className="grid items-center gap-16 lg:grid-cols-[1fr_1.05fr] lg:gap-24">
         <Reveal className="order-2 lg:order-1">
           <div className="flex items-center gap-4">
-            <span className="h-px w-10 bg-cmda-green" aria-hidden="true" />
             <p className="eyebrow text-cmda-green">Who we are</p>
           </div>
           <h2 className="display-2 mt-6 text-balance">
@@ -124,7 +123,6 @@ export function OurStory() {
       <div className="grid items-center gap-16 lg:grid-cols-[1fr_1.05fr] lg:gap-24">
         <Reveal className="order-2 lg:order-1">
           <div className="flex items-center gap-4">
-            <span className="h-px w-10 bg-cmda-green" aria-hidden="true" />
             <p className="eyebrow text-cmda-green">Our story</p>
           </div>
           <h2 className="display-2 mt-6 text-balance">
@@ -219,7 +217,6 @@ export function VisionAndMission() {
       <div className="grid gap-16 lg:grid-cols-2 lg:gap-24">
         <Reveal>
           <div className="flex items-center gap-4">
-            <span className="h-px w-10 bg-cmda-green" aria-hidden="true" />
             <p className="eyebrow text-cmda-green">Vision</p>
           </div>
           <h2 className="display-2 mt-6 text-balance">God made man — spirit, soul, and body.</h2>
@@ -236,7 +233,6 @@ export function VisionAndMission() {
 
         <Reveal delay={120}>
           <div className="flex items-center gap-4">
-            <span className="h-px w-10 bg-cmda-green" aria-hidden="true" />
             <p className="eyebrow text-cmda-green">Mission</p>
           </div>
           <h2 className="display-2 mt-6 text-balance">
@@ -345,9 +341,7 @@ export function StatementOfFaith() {
       <div className="mx-auto max-w-3xl text-center">
         <Reveal>
           <div className="flex items-center justify-center gap-4">
-            <span className="h-px w-10 bg-gold" aria-hidden="true" />
             <p className="eyebrow text-gold">Statement of faith</p>
-            <span className="h-px w-10 bg-gold" aria-hidden="true" />
           </div>
           <h2 className="display-2 mt-6 text-balance">What we believe</h2>
           <div className="mt-10 rounded-sm border border-primary-foreground/15 bg-primary-foreground/5 p-10">
@@ -453,7 +447,6 @@ export function HistoryTeaser() {
       <div className="grid items-center gap-16 lg:grid-cols-[1.1fr_1fr] lg:gap-24">
         <Reveal>
           <div className="flex items-center gap-4">
-            <span className="h-px w-10 bg-cmda-green" aria-hidden="true" />
             <p className="eyebrow text-cmda-green">Our history</p>
           </div>
           <h2 className="display-2 mt-6 text-balance">

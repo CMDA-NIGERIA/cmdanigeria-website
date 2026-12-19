@@ -30,7 +30,6 @@ export function PageHero({
       <div className="relative mx-auto grid w-full max-w-7xl gap-10 lg:grid-cols-[1.35fr_1fr] lg:items-end">
         <div>
           <div className="flex items-center gap-4">
-            <span className="h-px w-12 bg-gold" aria-hidden="true" />
             <p className="eyebrow text-gold">{eyebrow}</p>
           </div>
           <h1 className="display-1 mt-7 max-w-4xl text-balance text-primary-foreground">{title}</h1>

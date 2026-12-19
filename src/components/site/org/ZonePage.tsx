@@ -42,7 +42,6 @@ function About({ zone }: { zone: ZoneDetail }) {
       <div className="mx-auto max-w-4xl">
         <Reveal>
           <div className="flex items-center gap-4">
-            <span className="h-px w-10 bg-cmda-green" aria-hidden="true" />
             <p className="eyebrow text-cmda-green">About this zone</p>
           </div>
           <h2 className="display-2 mt-6 text-balance">{zone.name} — overview</h2>

@@ -84,9 +84,7 @@ function Index() {
 
         <Reveal className="mx-auto max-w-3xl text-center">
           <div className="flex items-center justify-center gap-4">
-            <span className="h-px w-10 bg-gold" aria-hidden="true" />
             <p className="eyebrow text-gold">Get involved</p>
-            <span className="h-px w-10 bg-gold" aria-hidden="true" />
           </div>
           <h2 className="display-2 mt-6 text-balance">
             Join the fellowship, or help send one more healthcare worker

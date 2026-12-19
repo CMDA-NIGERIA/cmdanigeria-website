@@ -249,7 +249,6 @@ export function Giving() {
         <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
           <Reveal>
             <div className="flex items-center gap-4">
-              <span className="h-px w-10 bg-gold" aria-hidden="true" />
               <p className="eyebrow text-gold">Give</p>
             </div>
             <h2 className="display-2 mt-6 text-balance">
