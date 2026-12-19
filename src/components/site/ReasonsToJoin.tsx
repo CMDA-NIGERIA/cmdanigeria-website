@@ -60,7 +60,6 @@ export function ReasonsToJoin() {
                 <span className="numeral">{String(i + 1).padStart(2, "0")}</span>
               </div>
               <h3 className="mt-8 font-display text-lg font-bold">{item.title}</h3>
-              <span className="mt-4 block h-px w-10 bg-cmda-green" aria-hidden="true" />
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{item.desc}</p>
             </li>
           </Reveal>
