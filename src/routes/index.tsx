@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Hero } from "@/components/site/Hero";
+import { YearCalendar } from "@/components/site/YearCalendar";
 import { ImpactStats } from "@/components/site/ImpactStats";
 import { WhoWeAre } from "@/components/site/About";
 import { Ministries } from "@/components/site/Ministries";
@@ -56,6 +57,7 @@ function Index() {
   return (
     <>
       <Hero />
+      <YearCalendar />
       {hasSections ? (
         <>
           <PageSections sections={page?.sections} counters={counters} />
