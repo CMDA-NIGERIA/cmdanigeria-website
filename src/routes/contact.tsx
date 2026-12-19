@@ -93,14 +93,32 @@ function ContactPage() {
           intro="The CMDA Nigeria National Secretariat sits on Wholeness Road, beside the University of Abuja Teaching Hospital, Gwagwalada, FCT."
         />
         <Reveal className="mt-12">
-          <div className="overflow-hidden rounded-xl border border-border shadow-card">
-            <iframe
-              title="Map showing Wholeness House, Gwagwalada, Abuja"
-              src={MAPS_EMBED_SRC}
-              className="h-96 w-full lg:h-[480px]"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
+          <div className="grid gap-6 lg:grid-cols-2">
+            <figure className="relative overflow-hidden rounded-xl border border-border shadow-card">
+              <img
+                src="/images/wholeness-house.jpg"
+                alt="Wholeness House, the CMDA Nigeria National Secretariat in Gwagwalada"
+                width={1080}
+                height={763}
+                loading="lazy"
+                className="h-72 w-full object-cover sm:h-96 lg:h-[480px]"
+              />
+              <figcaption className="absolute bottom-4 left-4 rounded-md bg-background/90 px-3 py-2 backdrop-blur-sm">
+                <span className="block font-display text-sm font-bold text-foreground">
+                  Wholeness House
+                </span>
+                <span className="block text-xs text-muted-foreground">National Secretariat</span>
+              </figcaption>
+            </figure>
+            <div className="overflow-hidden rounded-xl border border-border shadow-card">
+              <iframe
+                title="Map showing Wholeness House, Gwagwalada, Abuja"
+                src={MAPS_EMBED_SRC}
+                className="h-80 w-full sm:h-96 lg:h-[480px]"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground">
