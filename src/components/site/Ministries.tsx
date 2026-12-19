@@ -99,12 +99,17 @@ function MinistryRow({ item, index }: { item: (typeof ministries)[number]; index
   return (
     <Reveal delay={index * 60}>
       <div className="border-b border-border">
-        <div className="group grid grid-cols-[auto_1fr_auto] items-start gap-6 py-8 transition-colors hover:bg-accent/50 sm:gap-10 sm:px-5">
-          <span className="numeral shrink-0 pt-1 transition-colors group-hover:text-cmda-green group-hover:[-webkit-text-stroke:0]">
+        <div className="group grid grid-cols-1 gap-5 py-8 transition-colors hover:bg-accent/50 sm:grid-cols-[auto_1fr_auto] sm:items-start sm:gap-10 sm:px-5">
+          <span className="numeral hidden shrink-0 pt-1 transition-colors group-hover:text-cmda-green group-hover:[-webkit-text-stroke:0] sm:block">
             {String(index + 1).padStart(2, "0")}
           </span>
           <div className="min-w-0">
-            <span className="eyebrow block text-cmda-green">{item.short}</span>
+            <span className="eyebrow block text-cmda-green">
+              <span className="text-muted-foreground sm:hidden">
+                {String(index + 1).padStart(2, "0")} ·{" "}
+              </span>
+              {item.short}
+            </span>
             <span className="mt-2 block font-display text-xl leading-snug font-bold sm:text-2xl">
               {item.name}
             </span>
@@ -119,7 +124,7 @@ function MinistryRow({ item, index }: { item: (typeof ministries)[number]; index
               </div>
             )}
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-5 sm:gap-3">
             {item.external ? (
               <a
                 href={item.external}
