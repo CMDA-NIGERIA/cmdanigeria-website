@@ -233,14 +233,14 @@ export function SiteHeader({ transparent = false }: { transparent?: boolean }) {
       {/* Lower header: main navigation */}
       <div className="hidden h-12 bg-primary text-primary-foreground xl:block">
         <nav
-          className="mx-auto flex h-full w-full max-w-7xl items-center justify-center gap-8 px-6 lg:px-10"
+          className="relative mx-auto flex h-full w-full max-w-7xl items-center justify-center gap-8 px-6 lg:px-10"
           aria-label="Main"
         >
           {nav.map((item) =>
             item.mega ? (
               <div
                 key={item.to}
-                className="relative flex h-full items-center"
+                className="flex h-full items-center"
                 onMouseEnter={() => handleMegaEnter(item.to)}
                 onMouseLeave={handleMegaLeave}
               >
@@ -269,7 +269,7 @@ export function SiteHeader({ transparent = false }: { transparent?: boolean }) {
                   <div
                     className={cn(
                       "absolute left-1/2 top-full z-50 -translate-x-1/2 border border-border bg-background shadow-elegant",
-                      item.mega.columns.length === 1 ? "w-[480px]" : "w-[720px]",
+                      "w-[760px] max-w-[calc(100vw-2rem)]",
                     )}
                   >
                     <div
@@ -284,7 +284,12 @@ export function SiteHeader({ transparent = false }: { transparent?: boolean }) {
                       {item.mega.columns.map((col) => (
                         <div key={col.heading} className="p-6">
                           <p className="eyebrow text-cmda-green mb-4">{col.heading}</p>
-                          <div className="space-y-1">
+                          <div
+                            className={cn(
+                              "gap-1",
+                              col.items.length > 4 ? "grid grid-cols-2" : "space-y-1",
+                            )}
+                          >
                             {col.items.map((child) => (
                               <Link
                                 key={child.to}
@@ -312,7 +317,7 @@ export function SiteHeader({ transparent = false }: { transparent?: boolean }) {
                       ))}
 
                       {/* Featured */}
-                      <div className="w-[200px] border-l border-border bg-muted p-6">
+                      <div className="w-[230px] border-l border-border bg-muted p-6">
                         <p className="eyebrow text-cmda-green mb-3">{item.mega.featured.title}</p>
                         <p className="text-xs leading-relaxed text-muted-foreground">
                           {item.mega.featured.desc}
@@ -321,7 +326,7 @@ export function SiteHeader({ transparent = false }: { transparent?: boolean }) {
                           to={item.mega.featured.to}
                           className={cn(
                             buttonVariants({ variant: "primary", size: "sm" }),
-                            "mt-5 w-full bg-cmda-green hover:bg-cmda-green-deep",
+                            "mt-5 w-full whitespace-nowrap bg-cmda-green hover:bg-cmda-green-deep",
                           )}
                           onClick={() => setOpenMega(null)}
                         >
