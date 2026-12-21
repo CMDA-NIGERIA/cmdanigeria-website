@@ -92,7 +92,7 @@ function GlobalNetworkPage() {
               Become a Member
             </Link>
             <Link to="/give" className={cn(buttonVariants({ variant: "onDark", size: "lg" }))}>
-              Support the Mission
+              Support the Vision
             </Link>
           </div>
         </Reveal>

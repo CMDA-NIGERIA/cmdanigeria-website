@@ -236,7 +236,7 @@ export function Hero() {
               to="/give"
               className={cn(buttonVariants({ variant: "editorialGold", size: "lg" }), "text-white")}
             >
-              Support the Mission
+              Support the Vision
             </Link>
           </div>
 
