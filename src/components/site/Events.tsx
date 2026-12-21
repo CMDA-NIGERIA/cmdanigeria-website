@@ -1,10 +1,20 @@
-import { CalendarDays, MapPin, Users, Video } from "lucide-react";
+import { CalendarClock, CalendarDays, MapPin, Users, Video } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { Link } from "@tanstack/react-router";
 import { buttonVariants, Reveal, Section, SectionHead } from "./primitives";
 import { modeLabel, typeLabel } from "@/components/site/org/cards";
 import type { EventRecord } from "@/sanity/types";
 import { cn } from "@/lib/utils";
+import {
+  CALENDAR_YEAR,
+  CATEGORY_LABELS,
+  MONTH_NAMES,
+  formatRange,
+  formatWeekdays,
+  startMonth,
+  upcomingCalendarEvents,
+  type CalendarEvent,
+} from "./calendar-2027";
 
 export function eventPlace(event: EventRecord): string {
   return [event.venue, event.location].filter(Boolean).join(", ") || "TBA";
@@ -46,6 +56,18 @@ export function upcomingEvents(events: EventRecord[] | null | undefined, limit =
   return (upcoming.length > 0 ? upcoming : list).slice(0, limit);
 }
 
+/** Only events that are dated today or later (or undated). */
+function futureEvents(events: EventRecord[] | null | undefined, limit = 4): EventRecord[] {
+  const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+  return (events ?? [])
+    .filter((event) => {
+      if (!event.startDate) return true;
+      const parsed = Date.parse(event.endDate || event.startDate);
+      return Number.isNaN(parsed) || parsed >= cutoff;
+    })
+    .slice(0, limit);
+}
+
 const nationalConferences = [
   {
     title: "National Conference — Students",
@@ -66,92 +88,115 @@ const nationalConferences = [
 ];
 
 export function Events({ events }: { events?: EventRecord[] | null }) {
-  const shown = upcomingEvents(events);
+  const programme = upcomingCalendarEvents(
+    (events ?? []).map((e) => e.title),
+    new Date(),
+  );
+  // With a programme to show, list only CMS events that are still to come;
+  // otherwise fall back to the most recent ones as before.
+  const shown = programme.length > 0 ? futureEvents(events) : upcomingEvents(events);
   return (
     <>
       <Section id="events" className="bg-muted">
-        <SectionHead eyebrow="Upcoming events" title="Gather, train, and be sent" />
+        <SectionHead
+          eyebrow="Upcoming events"
+          title="Gather, train, and be sent"
+          intro={
+            programme.length > 0
+              ? `Our ${CALENDAR_YEAR} programme at a glance. Full details for each gathering will be shared here as they are confirmed.`
+              : undefined
+          }
+        />
 
-        <div className="mt-16 grid gap-6 lg:grid-cols-2">
-          {shown.length > 0 ? (
-            shown.map((event, i) => {
-              const date = eventDateInfo(event);
-              return (
-                <Reveal key={event._id} delay={(i % 2) * 90}>
-                  <article className="card-editorial flex h-full flex-col gap-6 p-8 sm:flex-row sm:items-center">
-                    <div className="w-24 shrink-0 border-r border-border pr-4 text-center sm:text-left">
-                      <p className="font-display text-base font-extrabold text-primary">
-                        {date.label}
-                      </p>
-                      {date.year ? (
-                        <p className="eyebrow mt-2 text-muted-foreground">{date.year}</p>
-                      ) : null}
-                    </div>
-                    <div className="flex-1">
-                      <span className="eyebrow text-secondary">{typeLabel(event.type)}</span>
-                      <h3 className="mt-2 font-display text-lg leading-snug font-bold">
-                        {event.slug?.current ? (
-                          <Link
-                            to="/events/$slug"
-                            params={{ slug: event.slug.current }}
-                            className="hover:text-cmda-green-deep"
-                          >
-                            {event.title}
-                          </Link>
-                        ) : (
-                          event.title
-                        )}
-                      </h3>
-                      <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
-                        <MapPin className="size-4" aria-hidden="true" />
-                        {eventPlace(event)}
-                      </p>
-                      {event.mode ? (
-                        <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
-                          <Video className="size-4" aria-hidden="true" />
-                          {modeLabel(event.mode)}
+        {shown.length > 0 || programme.length === 0 ? (
+          <div className="mt-16 grid gap-6 lg:grid-cols-2">
+            {shown.length > 0 ? (
+              shown.map((event, i) => {
+                const date = eventDateInfo(event);
+                return (
+                  <Reveal key={event._id} delay={(i % 2) * 90}>
+                    <article className="card-editorial flex h-full flex-col gap-6 p-8 sm:flex-row sm:items-center">
+                      <div className="w-24 shrink-0 border-r border-border pr-4 text-center sm:text-left">
+                        <p className="font-display text-base font-extrabold text-primary">
+                          {date.label}
                         </p>
-                      ) : null}
-                      {event.organizer ? (
-                        <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
-                          <Users className="size-4" aria-hidden="true" />
-                          {event.organizer}
+                        {date.year ? (
+                          <p className="eyebrow mt-2 text-muted-foreground">{date.year}</p>
+                        ) : null}
+                      </div>
+                      <div className="flex-1">
+                        <span className="eyebrow text-secondary">{typeLabel(event.type)}</span>
+                        <h3 className="mt-2 font-display text-lg leading-snug font-bold">
+                          {event.slug?.current ? (
+                            <Link
+                              to="/events/$slug"
+                              params={{ slug: event.slug.current }}
+                              className="hover:text-cmda-green-deep"
+                            >
+                              {event.title}
+                            </Link>
+                          ) : (
+                            event.title
+                          )}
+                        </h3>
+                        <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+                          <MapPin className="size-4" aria-hidden="true" />
+                          {eventPlace(event)}
                         </p>
+                        {event.mode ? (
+                          <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
+                            <Video className="size-4" aria-hidden="true" />
+                            {modeLabel(event.mode)}
+                          </p>
+                        ) : null}
+                        {event.organizer ? (
+                          <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
+                            <Users className="size-4" aria-hidden="true" />
+                            {event.organizer}
+                          </p>
+                        ) : null}
+                      </div>
+                      {event.registrationUrl ? (
+                        <a
+                          href={event.registrationUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={cn(
+                            buttonVariants({ variant: "primary", size: "sm" }),
+                            "bg-cmda-green hover:bg-cmda-green-deep",
+                          )}
+                          aria-label={`Register for ${event.title}`}
+                        >
+                          <CalendarDays aria-hidden="true" />
+                          Register
+                        </a>
                       ) : null}
-                    </div>
-                    {event.registrationUrl ? (
-                      <a
-                        href={event.registrationUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={cn(
-                          buttonVariants({ variant: "primary", size: "sm" }),
-                          "bg-cmda-green hover:bg-cmda-green-deep",
-                        )}
-                        aria-label={`Register for ${event.title}`}
-                      >
-                        <CalendarDays aria-hidden="true" />
-                        Register
-                      </a>
-                    ) : null}
-                  </article>
-                </Reveal>
-              );
-            })
-          ) : (
-            <Reveal className="lg:col-span-2">
-              <div className="card-editorial p-8 text-center">
-                <CalendarDays className="mx-auto mb-4 size-8 text-cmda-green" aria-hidden="true" />
-                <h3 className="font-display text-lg font-bold tracking-tight text-foreground">
-                  No events announced yet
-                </h3>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  Conferences, retreats and outreaches will be listed here as they are announced.
-                </p>
-              </div>
-            </Reveal>
-          )}
-        </div>
+                    </article>
+                  </Reveal>
+                );
+              })
+            ) : (
+              <Reveal className="lg:col-span-2">
+                <div className="card-editorial p-8 text-center">
+                  <CalendarDays
+                    className="mx-auto mb-4 size-8 text-cmda-green"
+                    aria-hidden="true"
+                  />
+                  <h3 className="font-display text-lg font-bold tracking-tight text-foreground">
+                    No events announced yet
+                  </h3>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    Conferences, retreats and outreaches will be listed here as they are announced.
+                  </p>
+                </div>
+              </Reveal>
+            )}
+          </div>
+        ) : null}
+
+        {programme.length > 0 ? (
+          <ProgrammeList events={programme} spaced={shown.length > 0} />
+        ) : null}
       </Section>
 
       <Section id="national-conferences" className="paper">
@@ -173,6 +218,90 @@ export function Events({ events }: { events?: EventRecord[] | null }) {
         </div>
       </Section>
     </>
+  );
+}
+
+/* ──────────────────────────────────────────────
+ * 2027 programme — placeholders until full details are published
+ * ────────────────────────────────────────────── */
+
+function ProgrammeList({ events, spaced }: { events: CalendarEvent[]; spaced: boolean }) {
+  const months: { month: number; items: CalendarEvent[] }[] = [];
+  for (const event of events) {
+    const month = startMonth(event);
+    const group = months.at(-1);
+    if (group && group.month === month) group.items.push(event);
+    else months.push({ month, items: [event] });
+  }
+
+  return (
+    <div className={cn("mt-16 space-y-12", spaced && "border-t border-border pt-16")}>
+      {months.map(({ month, items }) => (
+        <div key={month}>
+          <Reveal>
+            <h3 className="flex items-baseline gap-3 font-display text-2xl font-extrabold tracking-tight text-foreground">
+              {MONTH_NAMES[month]}
+              <span className="text-sm font-semibold text-muted-foreground">{CALENDAR_YEAR}</span>
+            </h3>
+          </Reveal>
+          <div className="mt-6 grid gap-6 lg:grid-cols-2">
+            {items.map((event, i) => (
+              <Reveal key={event.id} delay={(i % 2) * 90}>
+                <ProgrammeCard event={event} />
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ProgrammeCard({ event }: { event: CalendarEvent }) {
+  const tbc = !event.start;
+  return (
+    <article className="card-editorial flex h-full flex-col gap-6 p-8 sm:flex-row sm:items-center">
+      <div className="w-28 shrink-0 border-border sm:border-r sm:pr-4">
+        {tbc ? (
+          <>
+            <CalendarClock className="size-6 text-gold" aria-hidden="true" />
+            <p className="eyebrow mt-2 text-muted-foreground">Date TBC</p>
+          </>
+        ) : (
+          <>
+            <p className="font-display text-base font-extrabold text-primary">
+              {formatRange(event)}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">{formatWeekdays(event)}</p>
+          </>
+        )}
+      </div>
+      <div className="min-w-0 flex-1">
+        <span className="eyebrow text-secondary">{CATEGORY_LABELS[event.category]}</span>
+        <h3 className="mt-2 font-display text-lg leading-snug font-bold">
+          {event.title}
+          {event.short ? (
+            <span className="ml-2 align-middle text-sm font-semibold text-primary">
+              {event.short}
+            </span>
+          ) : null}
+        </h3>
+        <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+          <MapPin className="size-4 shrink-0" aria-hidden="true" />
+          {event.location ?? "Venue to be announced"}
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <span className="inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
+            Details coming soon
+          </span>
+          {event.pending ? (
+            <span className="inline-flex items-center rounded-full border border-gold/50 bg-gold/15 px-2.5 py-0.5 text-[11px] font-semibold text-gold-foreground">
+              Pending confirmation
+            </span>
+          ) : null}
+        </div>
+      </div>
+    </article>
   );
 }
 

@@ -290,3 +290,45 @@ export function defaultMonth(today: Date, events: CalendarEvent[] = CALENDAR_202
     .sort((a, b) => a - b);
   return upcoming[0] ?? firstEventMonth;
 }
+
+function normalizeTitle(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+/** True once an event has fully finished before `today` (UTC day). */
+export function hasEnded(event: CalendarEvent, today: Date): boolean {
+  const now = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+  const r = range(event);
+  if (r) return r[1] < now;
+  return Date.UTC(CALENDAR_YEAR, (event.month ?? 0) + 1, 1) <= now;
+}
+
+/**
+ * Calendar events still to come that the CMS doesn't already list. A CMS
+ * event whose title matches a calendar event's title or short name (e.g.
+ * "GCM") takes its place, so adding full details in the CMS replaces the
+ * placeholder automatically.
+ */
+export function upcomingCalendarEvents(
+  cmsTitles: string[],
+  today: Date,
+  events: CalendarEvent[] = CALENDAR_2027,
+): CalendarEvent[] {
+  const listed = cmsTitles.map(normalizeTitle).filter(Boolean);
+  const covered = (event: CalendarEvent) => {
+    const names = [event.title, event.short].filter(Boolean).map((n) => normalizeTitle(n!));
+    return listed.some((t) => names.some((n) => ` ${t} `.includes(` ${n} `)));
+  };
+  return events
+    .filter((e) => !hasEnded(e, today) && !covered(e))
+    .sort((a, b) => {
+      const ma = startMonth(a);
+      const mb = startMonth(b);
+      if (ma !== mb) return ma - mb;
+      return (range(a)?.[0] ?? Infinity) - (range(b)?.[0] ?? Infinity);
+    });
+}

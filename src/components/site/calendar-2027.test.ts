@@ -6,8 +6,10 @@ import {
   eventsInMonth,
   formatRange,
   formatWeekdays,
+  hasEnded,
   monthCounts,
   monthGrid,
+  upcomingCalendarEvents,
 } from "./calendar-2027";
 
 const byId = (id: string) => CALENDAR_2027.find((e) => e.id === id)!;
@@ -51,5 +53,45 @@ describe("2027 calendar", () => {
     expect(defaultMonth(new Date("2027-05-24T12:00:00Z"))).toBe(4);
     expect(defaultMonth(new Date("2027-06-10T12:00:00Z"))).toBe(6);
     expect(defaultMonth(new Date("2028-01-10T12:00:00Z"))).toBe(1);
+  });
+});
+
+describe("upcoming calendar events for the Events page", () => {
+  it("lists every event before the year starts, in date order", () => {
+    const list = upcomingCalendarEvents([], new Date("2026-12-21T12:00:00Z"));
+    expect(list).toHaveLength(15);
+    expect(list[0]!.id).toBe("gcm");
+    expect(list.at(-1)!.id).toBe("ifehl-4");
+  });
+
+  it("drops events that have finished", () => {
+    const list = upcomingCalendarEvents([], new Date("2027-05-03T12:00:00Z"));
+    expect(list.map((e) => e.id)).not.toContain("ezpmc");
+    expect(list[0]!.id).toBe("imm-west");
+  });
+
+  it("keeps a date-TBC event until its month is over", () => {
+    expect(hasEnded(byId("americas-retreat"), new Date("2027-10-31T12:00:00Z"))).toBe(false);
+    expect(hasEnded(byId("americas-retreat"), new Date("2027-11-01T12:00:00Z"))).toBe(true);
+  });
+
+  it("lets a CMS event with the same name or short name replace the placeholder", () => {
+    const today = new Date("2026-12-21T12:00:00Z");
+    const ids = upcomingCalendarEvents(["GCM 2027", "National Conference"], today).map((e) => e.id);
+    expect(ids).not.toContain("gcm");
+    expect(ids).not.toContain("national-conference");
+    expect(ids).toContain("ifehl-1");
+  });
+});
+
+describe("placeholder matching", () => {
+  it("doesn't let a broad CMS title hide several events", () => {
+    const today = new Date("2026-12-21T12:00:00Z");
+    const ids = upcomingCalendarEvents(["IfEHL", "IMM"], today).map((e) => e.id);
+    expect(ids.filter((id) => id.startsWith("ifehl"))).toHaveLength(4);
+    expect(ids.filter((id) => id.startsWith("imm"))).toHaveLength(3);
+    const one = upcomingCalendarEvents(["IfEHL 2nd Cohort — Abuja"], today).map((e) => e.id);
+    expect(one).not.toContain("ifehl-2");
+    expect(one).toContain("ifehl-1");
   });
 });
