@@ -12,12 +12,18 @@
  * section, then delete this file.
  */
 export const ORG_TOTALS = {
-  studentMembers: 9_700,
-  doctorMembers: 1_200,
+  totalMembers: 12_089,
+  studentMembers: 10_548,
+  doctorMembers: 1_340,
   foundingYear: 1972,
   statesAndFct: 37,
-  globalMembers: 75,
+  globalMembers: 200,
 } as const;
+
+/** An organisation total formatted for display, e.g. 12089 -> "12,089". */
+export function formatTotal(value: number): string {
+  return value.toLocaleString("en-NG");
+}
 
 /** Count to display, or null when the CMS returned nothing usable. */
 export function liveCount(value: number | null | undefined): string | null {

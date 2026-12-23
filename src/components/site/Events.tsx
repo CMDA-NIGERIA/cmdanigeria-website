@@ -338,7 +338,7 @@ export function Membership() {
       <Section id="membership">
         <SectionHead
           eyebrow="Membership"
-          title="Join over 11,000 colleagues in the fellowship"
+          title="Join over 12,000 colleagues in the fellowship"
           intro="Three ways to belong — whichever season of practice you are in."
         />
         <div className="mt-16 grid gap-6 lg:grid-cols-3">

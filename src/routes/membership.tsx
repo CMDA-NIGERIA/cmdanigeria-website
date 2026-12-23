@@ -6,7 +6,7 @@ import { fetchPageBySlug, fetchPageCounters } from "@/sanity/data";
 
 const title = "Membership | CMDA Nigeria";
 const description =
-  "Join over 11,000 Christian doctors, dentists and medical students. Explore student, professional and global membership options.";
+  "Join over 12,000 Christian doctors, dentists and medical students. Explore student, professional and global membership options.";
 
 export const Route = createFileRoute("/membership")({
   loader: async () => {

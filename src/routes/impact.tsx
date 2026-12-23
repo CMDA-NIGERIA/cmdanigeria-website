@@ -7,7 +7,7 @@ import { fetchChapterCounts, fetchPageBySlug } from "@/sanity/data";
 
 const title = "Our Impact | CMDA Nigeria";
 const description =
-  "50+ years, 11,000+ members, 80+ chapters — the measurable impact of Christian healthcare professionals across Nigeria and beyond.";
+  "50+ years, 12,000+ members, 80+ chapters — the measurable impact of Christian healthcare professionals across Nigeria and beyond.";
 
 export const Route = createFileRoute("/impact")({
   loader: async () => ({

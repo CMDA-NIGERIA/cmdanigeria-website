@@ -3,7 +3,7 @@ import { CmsPage } from "@/components/site/CmsPage";
 import { Reveal, Section, SectionHead, buttonVariants } from "@/components/site/primitives";
 import { ArmAnnouncements, ArmNec } from "@/components/site/org/arm-sections";
 import { fetchArmOverview, fetchArmStats, fetchPageBySlug } from "@/sanity/data";
-import { ORG_TOTALS, liveCount } from "@/sanity/org-totals";
+import { ORG_TOTALS, formatTotal, liveCount } from "@/sanity/org-totals";
 import { cn } from "@/lib/utils";
 import { Award, BookOpen, Globe, Heart, Newspaper, Stethoscope, Users } from "lucide-react";
 
@@ -146,7 +146,7 @@ function DoctorsArmPage() {
   const { data, stats: liveStats, page } = Route.useLoaderData();
   // Counts come from the CMS so they cannot drift from what admins manage.
   const stats = [
-    { value: `${ORG_TOTALS.doctorMembers.toLocaleString("en-NG")}+`, label: "Doctors & dentists" },
+    { value: formatTotal(ORG_TOTALS.doctorMembers), label: "Doctors & dentists" },
     { value: liveCount(liveStats?.chapters) ?? "50+", label: "Doctor chapters" },
     { value: liveCount(liveStats?.zones) ?? "6", label: "Zones" },
   ];

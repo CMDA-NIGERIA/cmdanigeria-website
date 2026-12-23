@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { buttonVariants } from "./primitives";
 import { cn } from "@/lib/utils";
+import { ORG_TOTALS, formatTotal } from "@/sanity/org-totals";
 
 const heroImages = [
   "/Hero Scrolling image/DSC_0378.webp",
@@ -69,8 +70,8 @@ const rotating = [
 const marks = [
   { value: "1972", label: "Founded" },
   { value: "36+FCT", label: "States reached" },
-  { value: "11,000+", label: "Members" },
-  { value: "75+", label: "Global network" },
+  { value: formatTotal(ORG_TOTALS.totalMembers), label: "Members" },
+  { value: formatTotal(ORG_TOTALS.globalMembers), label: "Global network" },
 ];
 
 function useMarquee(direction: "up" | "down", speed: number) {

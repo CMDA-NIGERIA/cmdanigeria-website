@@ -17,6 +17,7 @@ import { useEffect, useState, useRef } from "react";
 
 import { Button, buttonVariants } from "./primitives";
 import { cn } from "@/lib/utils";
+import { ORG_TOTALS, formatTotal } from "@/sanity/org-totals";
 
 interface NavItem {
   label: string;
@@ -69,19 +70,19 @@ const nav: NavItem[] = [
               label: "Students' Arm",
               to: "/students-arm",
               icon: Users,
-              desc: "9,700+ student members",
+              desc: `${formatTotal(ORG_TOTALS.studentMembers)} student members`,
             },
             {
               label: "Doctors' Arm",
               to: "/doctors-arm",
               icon: Users,
-              desc: "1,200+ doctors & dentists",
+              desc: `${formatTotal(ORG_TOTALS.doctorMembers)} doctors & dentists`,
             },
             {
               label: "Global Network",
               to: "/global-network",
               icon: Globe2,
-              desc: "75+ members across 20 countries",
+              desc: `${formatTotal(ORG_TOTALS.globalMembers)} members across 20 countries`,
             },
           ],
         },

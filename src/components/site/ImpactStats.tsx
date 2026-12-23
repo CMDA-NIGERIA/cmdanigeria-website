@@ -1,32 +1,25 @@
 import { useEffect, useState } from "react";
 import { Reveal, useInView } from "./primitives";
+import { ORG_TOTALS } from "@/sanity/org-totals";
 import type { ChapterCounts } from "@/sanity/types";
 
 type Stat = { value: number; suffix?: string; label: string };
 
-const FOUNDING_YEAR = 1972;
-
-// Marketing totals kept as editable constants (no authoritative source in the CMS yet).
-const MEMBERS_NATIONWIDE = 11_000;
-const STUDENT_MEMBERS = 9_700;
-const DOCTORS_DENTISTS = 1_200;
-const GLOBAL_MEMBERS = 75;
-const STATES_AND_FCT = 37;
 const FALLBACK_STUDENT_CHAPTERS = 55;
 const FALLBACK_DOCTOR_CHAPTERS = 50;
 
-const YEARS_OF_MINISTRY = new Date().getFullYear() - FOUNDING_YEAR;
+const YEARS_OF_MINISTRY = new Date().getFullYear() - ORG_TOTALS.foundingYear;
 
 function buildStats(chapters?: ChapterCounts | null): Stat[] {
   return [
     { value: YEARS_OF_MINISTRY, suffix: "+", label: "Years of ministry" },
-    { value: MEMBERS_NATIONWIDE, suffix: "+", label: "Members nationwide" },
-    { value: STUDENT_MEMBERS, suffix: "+", label: "Student members" },
-    { value: DOCTORS_DENTISTS, suffix: "+", label: "Doctors & dentists" },
+    { value: ORG_TOTALS.totalMembers, label: "Total members" },
+    { value: ORG_TOTALS.studentMembers, label: "Total students" },
+    { value: ORG_TOTALS.doctorMembers, label: "Total doctors" },
     { value: chapters?.students ?? FALLBACK_STUDENT_CHAPTERS, label: "Student chapters" },
     { value: chapters?.doctors ?? FALLBACK_DOCTOR_CHAPTERS, label: "Doctor chapters" },
-    { value: GLOBAL_MEMBERS, suffix: "+", label: "Global members" },
-    { value: STATES_AND_FCT, label: "States + FCT" },
+    { value: ORG_TOTALS.globalMembers, label: "Total global network" },
+    { value: ORG_TOTALS.statesAndFct, label: "States + FCT" },
   ];
 }
 

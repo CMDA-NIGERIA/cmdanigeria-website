@@ -165,17 +165,17 @@ Examples
 
 50+ Years
 
-11,000+ Members
+12,089 Members
 
-9,700+ Students
+10,548 Students
 
-1,200+ Doctors
+1,340 Doctors
 
 55 Student Chapters
 
 50 Doctor Chapters
 
-75+ Global Members
+200 Global Members
 
 36 States + FCT
 

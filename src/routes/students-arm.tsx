@@ -10,7 +10,7 @@ import {
 } from "@/components/site/org/executive-positions";
 import { ExecutiveBlock } from "@/components/site/org/executives";
 import { fetchArmOverview, fetchArmStats, fetchPageBySlug } from "@/sanity/data";
-import { ORG_TOTALS, liveCount } from "@/sanity/org-totals";
+import { ORG_TOTALS, formatTotal, liveCount } from "@/sanity/org-totals";
 import { cn } from "@/lib/utils";
 import { BookOpen, Globe, GraduationCap, Heart, Newspaper, Stethoscope, Users } from "lucide-react";
 
@@ -96,7 +96,7 @@ function StudentsArmPage() {
   const necSlots = [...(nec.groups[0]?.slots ?? []), ...nec.extras];
   // Counts come from the CMS so they cannot drift from what admins manage.
   const stats = [
-    { value: `${ORG_TOTALS.studentMembers.toLocaleString("en-NG")}+`, label: "Student members" },
+    { value: formatTotal(ORG_TOTALS.studentMembers), label: "Student members" },
     { value: liveCount(liveStats?.chapters) ?? "40", label: "Student chapters" },
     { value: liveCount(liveStats?.zones) ?? "3", label: "Zones" },
   ];
@@ -130,9 +130,9 @@ function StudentsArmPage() {
                   hospitals.
                 </p>
                 <p>
-                  Today, the student arm spans over 60 chapters across Nigerian universities, with
-                  9,700+ active members engaged in academic excellence, spiritual growth, clinical
-                  outreach and leadership development.
+                  Today, the student arm spans over 60 chapters across Nigerian universities, with{" "}
+                  {formatTotal(ORG_TOTALS.studentMembers)} active members engaged in academic
+                  excellence, spiritual growth, clinical outreach and leadership development.
                 </p>
               </div>
             </div>
@@ -162,7 +162,7 @@ function StudentsArmPage() {
               </div>
               <div className="w-56 bg-primary-deep p-6 text-primary-foreground shadow-elegant">
                 <p className="font-display text-4xl leading-none font-extrabold text-cmda-green-light">
-                  9,700+
+                  {formatTotal(ORG_TOTALS.studentMembers)}
                 </p>
                 <p className="mt-3 text-xs leading-relaxed text-primary-foreground/75">
                   Active student members across Nigeria
