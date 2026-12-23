@@ -26,89 +26,73 @@ import { cn } from "@/lib/utils";
 export function WhoWeAre() {
   return (
     <Section id="who-we-are" className="paper">
-      <div className="grid items-center gap-16 lg:grid-cols-[1fr_1.05fr] lg:gap-24">
-        <Reveal className="order-2 lg:order-1">
-          <div className="flex items-center gap-4">
-            <p className="eyebrow text-cmda-green">Who we are</p>
-          </div>
+      <Reveal className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-12">
+        <div className="lg:col-span-7">
+          <p className="eyebrow text-cmda-green">Who we are</p>
           <h2 className="display-2 mt-6 text-balance">
             Healthcare professionals called to heal, to teach, and to serve.
           </h2>
-          <div className="mt-8 space-y-5 border-l border-border pl-6 text-base leading-relaxed text-muted-foreground">
-            <p className="first-letter:float-left first-letter:mr-3 first-letter:font-display first-letter:text-6xl first-letter:leading-[0.8] first-letter:font-extrabold first-letter:text-primary">
-              The Christian Medical and Dental Association of Nigeria is a network of Christian
-              medical and dental practitioners registered with the Medical and Dental Council of
-              Nigeria, together with students studying for the same qualification.
-            </p>
-            <p>
-              Founded in 1972, the association has become a platform for nurturing medics to
-              practise health care with a heart, and to provide leadership through various platforms
-              in the health sector within and outside Nigeria.
-            </p>
-          </div>
-          <dl className="mt-12 grid gap-8 sm:grid-cols-3">
-            {[
-              {
-                term: "Registration",
-                def: "Registered with the Corporate Affairs Commission of Nigeria [RC 22373].",
-              },
-              {
-                term: "ICMDA",
-                def: "A member of the International Christian Medical and Dental Association.",
-              },
-              {
-                term: "Two arms",
-                def: "Doctors' arm since 8 April 1972; Students' arm since 16 September 1981.",
-              },
-            ].map((item) => (
-              <div key={item.term} className="border-t border-gold/50 pt-4">
-                <dt className="eyebrow text-primary">{item.term}</dt>
-                <dd className="mt-3 text-sm leading-relaxed text-muted-foreground">{item.def}</dd>
-              </div>
-            ))}
-          </dl>
+        </div>
+        <p className="text-base leading-relaxed text-muted-foreground lg:col-span-5">
+          The Christian Medical and Dental Association of Nigeria is a network of Christian medical
+          and dental practitioners registered with the Medical and Dental Council of Nigeria,
+          together with students studying for the same qualification.
+        </p>
+      </Reveal>
 
-          <div className="mt-12 flex flex-wrap gap-4">
-            <Link to="/about" className={cn(buttonVariants({ variant: "primary" }))}>
+      <Reveal className="mt-12 grid shadow-elegant lg:mt-16 lg:grid-cols-12" delay={120}>
+        <div className="relative aspect-4/3 overflow-hidden sm:aspect-2/1 lg:col-span-8 lg:aspect-auto lg:min-h-120">
+          <img
+            src="/About2.webp"
+            alt="CMDA Nigeria members gathered for a group photograph at a conference"
+            width={1200}
+            height={594}
+            loading="lazy"
+            className="absolute inset-0 size-full object-cover"
+          />
+        </div>
+        <div className="flex flex-col justify-center bg-primary-deep p-8 text-primary-foreground sm:p-10 lg:col-span-4">
+          <p className="font-display text-6xl leading-none font-extrabold text-gold">1972</p>
+          <p className="mt-3 font-display text-base font-semibold">The year our fellowship began</p>
+          <p className="mt-6 text-base leading-relaxed text-primary-foreground/80">
+            Since then, the association has become a platform for nurturing medics to practise
+            health care with a heart, and to provide leadership through various platforms in the
+            health sector within and outside Nigeria.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link to="/about" className={cn(buttonVariants({ variant: "gold" }))}>
               Read Our Story
             </Link>
-            <Link to="/ministries" className={cn(buttonVariants({ variant: "outline" }))}>
+            <Link to="/ministries" className={cn(buttonVariants({ variant: "onDark" }))}>
               Our Ministries
             </Link>
           </div>
-        </Reveal>
+        </div>
+      </Reveal>
 
-        <Reveal className="order-1 lg:order-2" delay={120}>
-          <div className="relative">
-            <div className="framed">
-              <img
-                src="/About1.webp"
-                alt="Nigerian medical students praying together before ward rounds"
-                width={1408}
-                height={1008}
-                loading="lazy"
-                className="aspect-4/5 size-full object-cover"
-              />
+      <Reveal delay={200}>
+        <dl className="grid divide-y divide-border border border-t-0 border-border bg-card md:grid-cols-3 md:divide-x md:divide-y-0">
+          {[
+            {
+              term: "Registration",
+              def: "Registered with the Corporate Affairs Commission of Nigeria [RC 22373].",
+            },
+            {
+              term: "ICMDA",
+              def: "A member of the International Christian Medical and Dental Association.",
+            },
+            {
+              term: "Two arms",
+              def: "Doctors' arm since 8 April 1972; Students' arm since 16 September 1981.",
+            },
+          ].map((item) => (
+            <div key={item.term} className="px-8 py-6 sm:px-10 sm:py-8">
+              <dt className="font-display text-base font-bold text-primary">{item.term}</dt>
+              <dd className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.def}</dd>
             </div>
-            <div className="absolute -bottom-8 -left-4 hidden w-64 bg-primary-deep p-6 text-primary-foreground shadow-elegant sm:block lg:-left-12">
-              <p className="font-display text-5xl leading-none font-extrabold text-gold">1972</p>
-              <p className="mt-3 text-xs leading-relaxed text-primary-foreground/75">
-                The year our fellowship began — five decades of whole-person care.
-              </p>
-            </div>
-            <div className="mt-6 hidden overflow-hidden lg:block">
-              <img
-                src="/About2.webp"
-                alt="Delegates at a CMDA Nigeria healthcare leadership conference"
-                width={1408}
-                height={1008}
-                loading="lazy"
-                className="aspect-16/7 size-full object-cover"
-              />
-            </div>
-          </div>
-        </Reveal>
-      </div>
+          ))}
+        </dl>
+      </Reveal>
     </Section>
   );
 }
