@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Hero } from "@/components/site/Hero";
 import { YearCalendar } from "@/components/site/YearCalendar";
+import { ImpactStats } from "@/components/site/ImpactStats";
 import { WhoWeAre } from "@/components/site/About";
 import { Ministries } from "@/components/site/Ministries";
 import { ReasonsToJoin } from "@/components/site/ReasonsToJoin";
@@ -8,7 +9,7 @@ import { PageSections } from "@/components/site/PageSections";
 
 import { Reveal, Section, buttonVariants } from "@/components/site/primitives";
 import { cn } from "@/lib/utils";
-import { fetchPageBySlug, fetchPageCounters } from "@/sanity/data";
+import { fetchChapterCounts, fetchPageBySlug, fetchPageCounters } from "@/sanity/data";
 
 const title = "CMDA Nigeria | Christian Medical and Dental Association";
 const description =
@@ -16,11 +17,12 @@ const description =
 
 export const Route = createFileRoute("/")({
   loader: async () => {
-    const [page, counters] = await Promise.all([
+    const [chapters, page, counters] = await Promise.all([
+      fetchChapterCounts(),
       fetchPageBySlug({ data: "home" }),
       fetchPageCounters(),
     ]);
-    return { page, counters };
+    return { chapters, page, counters };
   },
   component: Index,
   head: () => ({
@@ -50,7 +52,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { page, counters } = Route.useLoaderData();
+  const { chapters, page, counters } = Route.useLoaderData();
   const hasSections = (page?.sections?.length ?? 0) > 0;
   return (
     <>
@@ -59,12 +61,14 @@ function Index() {
       {hasSections ? (
         <>
           <PageSections sections={page?.sections} counters={counters} />
+          <ImpactStats chapters={chapters} />
           <WhoWeAre />
           <Ministries />
           <ReasonsToJoin />
         </>
       ) : (
         <>
+          <ImpactStats chapters={chapters} />
           <WhoWeAre />
           <Ministries />
           <ReasonsToJoin />

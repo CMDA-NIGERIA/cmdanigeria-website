@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { buttonVariants } from "./primitives";
 import { cn } from "@/lib/utils";
-import { ORG_TOTALS, formatTotal } from "@/sanity/org-totals";
 
 const heroImages = [
   "/Hero Scrolling image/DSC_0378.webp",
@@ -65,13 +64,6 @@ const rotating = [
   { text: "Welcome To CMDA Nigeria", highlight: ["CMDA Nigeria"] },
   { text: "Caring For The Whole Man, Spirit Soul And Body", highlight: ["Whole Man"] },
   { text: "Competence, Character And Compassion", highlight: ["Compassion"] },
-];
-
-const marks = [
-  { value: "1972", label: "Founded" },
-  { value: "36+FCT", label: "States reached" },
-  { value: formatTotal(ORG_TOTALS.totalMembers), label: "Members" },
-  { value: formatTotal(ORG_TOTALS.globalMembers), label: "Global network" },
 ];
 
 function useMarquee(direction: "up" | "down", speed: number) {
@@ -240,18 +232,6 @@ export function Hero() {
               Support the Vision
             </Link>
           </div>
-
-          {/* Credential ledger */}
-          <dl className="mt-14 grid max-w-xl grid-cols-2 border-t border-white/20 sm:grid-cols-4">
-            {marks.map((m) => (
-              <div key={m.label} className="border-b border-white/20 py-5 pr-4 sm:border-b-0">
-                <dt className="font-display text-xl font-extrabold tracking-tight text-gold sm:text-2xl">
-                  {m.value}
-                </dt>
-                <dd className="eyebrow mt-2 text-[0.62rem] text-white/60">{m.label}</dd>
-              </div>
-            ))}
-          </dl>
         </div>
 
         {/* ---------- Moving collage ---------- */}
