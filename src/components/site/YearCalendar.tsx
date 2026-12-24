@@ -1,16 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  CalendarClock,
-  CornerDownRight,
-  GraduationCap,
-  Landmark,
-  MapPin,
-  Mountain,
-  Stethoscope,
-  Users,
-} from "lucide-react";
-import { useEffect, useId, useMemo, useState, type ComponentType } from "react";
+import { ArrowRight } from "lucide-react";
 
 import {
   CALENDAR_2027,
@@ -18,333 +7,172 @@ import {
   CATEGORY_LABELS,
   MONTH_NAMES,
   daysInMonthFor,
-  defaultMonth,
   eventsInMonth,
   formatRange,
-  formatWeekdays,
-  monthCounts,
   monthGrid,
   type CalendarCategory,
   type CalendarEvent,
 } from "./calendar-2027";
-import { Reveal, Section, SectionHead, buttonVariants } from "./primitives";
+import { Reveal, Section, buttonVariants } from "./primitives";
 import { cn } from "@/lib/utils";
 
-const CATEGORY_ICONS: Record<CalendarCategory, ComponentType<{ className?: string }>> = {
-  governance: Landmark,
-  leadership: GraduationCap,
-  conference: Users,
-  missions: Stethoscope,
-  retreat: Mountain,
+const CATEGORY_STYLES: Record<CalendarCategory, { fill: string; text: string; color: string }> = {
+  governance: {
+    fill: "bg-primary-deep",
+    text: "text-primary-foreground",
+    color: "var(--primary-deep)",
+  },
+  leadership: {
+    fill: "bg-cmda-green",
+    text: "text-primary-foreground",
+    color: "var(--cmda-green)",
+  },
+  conference: { fill: "bg-primary", text: "text-primary-foreground", color: "var(--primary)" },
+  missions: { fill: "bg-gold", text: "text-gold-foreground", color: "var(--gold)" },
+  retreat: {
+    fill: "bg-muted-foreground",
+    text: "text-primary-foreground",
+    color: "var(--muted-foreground)",
+  },
 };
 
-const CATEGORY_ACCENTS: Record<CalendarCategory, string> = {
-  governance: "bg-primary-deep",
-  leadership: "bg-cmda-green",
-  conference: "bg-primary",
-  missions: "bg-gold",
-  retreat: "bg-cmda-green-light",
-};
-
+const CATEGORIES = Object.keys(CATEGORY_LABELS) as CalendarCategory[];
 const WEEK_LETTERS = ["S", "M", "T", "W", "T", "F", "S"];
 
+/** Months with nothing planned are left off the sheet. */
+const ACTIVE_MONTHS = MONTH_NAMES.map((name, month) => ({ name, month })).filter(
+  ({ month }) => eventsInMonth(month).length > 0,
+);
+
+/** The whole year on one landscape sheet: a title panel, then each month with events. */
 export function YearCalendar() {
-  const counts = useMemo(() => monthCounts(), []);
-  const firstMonth = counts.findIndex((c) => c > 0);
-  // Start on the first event month so server and client render the same,
-  // then move to the next upcoming month once mounted.
-  const [month, setMonth] = useState(firstMonth);
-  const [hovered, setHovered] = useState<string | null>(null);
-  const panelId = useId();
-
-  useEffect(() => {
-    setMonth(defaultMonth(new Date()));
-  }, []);
-
-  const entries = useMemo(() => eventsInMonth(month), [month]);
-  const total = CALENDAR_2027.length;
-
   return (
-    <Section id="calendar-2027" className="relative overflow-hidden bg-muted/40">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-6 top-6 select-none font-display text-[9rem] font-extrabold leading-none text-primary/[0.05] md:text-[14rem]"
-      >
-        {CALENDAR_YEAR}
-      </div>
-
-      <SectionHead
-        eyebrow={`${CALENDAR_YEAR} Calendar`}
-        title="Events & programmes for the year ahead"
-        intro={`${total} gatherings across conferences, leadership training and medical missions. Choose a month to see what's planned.`}
-        action={
+    <Section id="calendar-2027" className="bg-muted/40 py-12 md:py-14 lg:py-6">
+      <Reveal className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border shadow-sm md:grid-cols-3 lg:grid-cols-5">
+        <div className="col-span-2 flex flex-col bg-primary-deep p-5 text-primary-foreground md:col-span-3 lg:col-span-1">
+          <p className="font-display text-5xl leading-none font-extrabold text-gold">
+            {CALENDAR_YEAR}
+          </p>
+          <h2 className="mt-3 font-display text-lg leading-snug font-bold">
+            Calendar of events &amp; programmes
+          </h2>
+          <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-primary-foreground/85 lg:flex-col">
+            {CATEGORIES.map((category) => (
+              <li key={category} className="flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "size-2.5 rounded-sm ring-1 ring-white/50",
+                    CATEGORY_STYLES[category].fill,
+                  )}
+                />
+                {CATEGORY_LABELS[category]}
+              </li>
+            ))}
+          </ul>
           <Link
             to="/events"
-            className={cn(buttonVariants({ variant: "outline" }), "bg-background")}
+            className={cn(
+              buttonVariants({ variant: "gold", size: "sm" }),
+              "mt-5 self-start lg:mt-auto",
+            )}
           >
             All events
-            <ArrowRight className="size-4" aria-hidden="true" />
+            <ArrowRight aria-hidden="true" />
           </Link>
-        }
-      />
-
-      {/* Month strip */}
-      <Reveal delay={80} className="relative mt-14">
-        <div
-          role="tablist"
-          aria-label={`${CALENDAR_YEAR} months`}
-          className="grid grid-cols-6 gap-2 lg:grid-cols-12"
-        >
-          {MONTH_NAMES.map((name, i) => {
-            const count = counts[i] ?? 0;
-            const active = i === month;
-            const empty = count === 0;
-            return (
-              <button
-                key={name}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                aria-controls={panelId}
-                disabled={empty}
-                onClick={() => setMonth(i)}
-                className={cn(
-                  "group flex flex-col items-center gap-1.5 rounded-lg border px-2 py-3 text-center transition-all",
-                  active
-                    ? "border-primary bg-primary text-primary-foreground shadow-lg shadow-primary/20"
-                    : empty
-                      ? "cursor-not-allowed border-transparent text-muted-foreground/50"
-                      : "border-border bg-background text-foreground hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md",
-                )}
-              >
-                <span className="text-xs font-semibold uppercase tracking-wider">
-                  {name.slice(0, 3)}
-                </span>
-                <span className="flex h-2 items-center gap-1" aria-hidden="true">
-                  {Array.from({ length: count }, (_, k) => (
-                    <span
-                      key={k}
-                      className={cn(
-                        "size-1.5 rounded-full",
-                        active ? "bg-gold" : "bg-primary/60 group-hover:bg-primary",
-                      )}
-                    />
-                  ))}
-                </span>
-                <span className="sr-only">
-                  {empty ? "no events" : `${count} event${count === 1 ? "" : "s"}`}
-                </span>
-              </button>
-            );
-          })}
         </div>
+
+        {ACTIVE_MONTHS.map(({ name, month }) => (
+          <MonthCell key={name} name={name} month={month} />
+        ))}
       </Reveal>
-
-      {/* Month panel */}
-      <div
-        id={panelId}
-        role="tabpanel"
-        aria-label={`${MONTH_NAMES[month]} ${CALENDAR_YEAR}`}
-        className="relative mt-8 grid gap-6 lg:grid-cols-[320px_1fr]"
-      >
-        <MonthCard month={month} entries={entries.map((e) => e.event)} hovered={hovered} />
-
-        <div className="flex flex-col gap-3">
-          {entries.map(({ event, continued }) => (
-            <EventCard
-              key={`${month}-${event.id}`}
-              event={event}
-              continued={continued}
-              active={hovered === event.id}
-              onHover={setHovered}
-            />
-          ))}
-        </div>
-      </div>
-
-      <p className="relative mt-10 text-sm text-muted-foreground">
-        Only months with scheduled events are shown. More dates will be added as they are confirmed.
-      </p>
     </Section>
   );
 }
 
-function MonthCard({
-  month,
-  entries,
-  hovered,
-}: {
-  month: number;
-  entries: CalendarEvent[];
-  hovered: string | null;
-}) {
-  const cells = monthGrid(month);
-  const dayInfo = new Map<number, { confirmed: boolean; ids: string[] }>();
-  for (const event of entries) {
-    for (const d of daysInMonthFor(event, month)) {
-      const info = dayInfo.get(d) ?? { confirmed: false, ids: [] };
-      info.confirmed ||= !event.pending;
-      info.ids.push(event.id);
-      dayInfo.set(d, info);
+function MonthCell({ name, month }: { name: string; month: number }) {
+  const entries = eventsInMonth(month);
+  // Events that began earlier still colour their days, but are listed once,
+  // under the month they start in.
+  const starting = entries.filter((entry) => !entry.continued).map((entry) => entry.event);
+
+  const byDay = new Map<number, CalendarEvent[]>();
+  for (const { event } of entries) {
+    for (const day of daysInMonthFor(event, month)) {
+      byDay.set(day, [...(byDay.get(day) ?? []), event]);
     }
   }
 
   return (
-    <div className="h-fit rounded-2xl border border-border bg-background p-6 shadow-sm">
-      <div className="flex items-baseline justify-between">
-        <p className="font-display text-2xl font-extrabold tracking-tight text-foreground">
-          {MONTH_NAMES[month]}
-        </p>
-        <p className="text-sm font-semibold text-muted-foreground">{CALENDAR_YEAR}</p>
-      </div>
+    <div
+      className={cn(
+        "bg-background p-3",
+        // An odd number of months would leave a gap in the two-column phone layout.
+        ACTIVE_MONTHS.length % 2 === 1 && "last:col-span-2 md:last:col-span-1",
+      )}
+    >
+      <h3 className="font-display text-sm font-bold text-primary">{name}</h3>
 
-      <div className="mt-5 grid grid-cols-7 gap-1 text-center" aria-hidden="true">
-        {WEEK_LETTERS.map((w, i) => (
-          <span key={i} className="pb-2 text-[11px] font-semibold text-muted-foreground">
-            {w}
+      <div
+        className="mt-1.5 grid grid-cols-7 gap-px text-center text-[11px] leading-4 tabular-nums"
+        aria-hidden="true"
+      >
+        {WEEK_LETTERS.map((letter, i) => (
+          <span key={i} className="font-semibold text-muted-foreground">
+            {letter}
           </span>
         ))}
-        {cells.map((day, i) => {
-          if (day === null) return <span key={i} />;
-          const info = dayInfo.get(day);
-          const lit = info && hovered && info.ids.includes(hovered);
-          return (
-            <span
-              key={i}
-              className={cn(
-                "flex aspect-square items-center justify-center rounded-md text-sm tabular-nums transition-all",
-                !info && "text-foreground/70",
-                info?.confirmed && "bg-primary font-semibold text-primary-foreground",
-                info &&
-                  !info.confirmed &&
-                  "border border-dashed border-gold bg-gold/15 font-semibold text-foreground",
-                lit && "scale-110 ring-2 ring-gold ring-offset-2 ring-offset-background",
-              )}
-            >
-              {day}
-            </span>
-          );
-        })}
+        {monthGrid(month).map((day, i) =>
+          day === null ? <span key={i} /> : <Day key={i} day={day} events={byDay.get(day) ?? []} />,
+        )}
       </div>
 
-      <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-4 text-xs text-muted-foreground">
-        <span className="flex items-center gap-2">
-          <span className="size-3 rounded-sm bg-primary" aria-hidden="true" />
-          Event days
-        </span>
-        <span className="flex items-center gap-2">
-          <span
-            className="size-3 rounded-sm border border-dashed border-gold bg-gold/15"
-            aria-hidden="true"
-          />
-          Pending confirmation
-        </span>
-      </div>
+      {starting.length > 0 ? (
+        <ul className="mt-2 space-y-1.5 border-t border-border pt-2">
+          {starting.map((event) => (
+            <li key={event.id} className="flex gap-1.5 text-[11px] leading-snug">
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "mt-0.5 w-1 shrink-0 self-stretch rounded-full",
+                  CATEGORY_STYLES[event.category].fill,
+                )}
+              />
+              <div className="min-w-0">
+                <p className="font-bold text-foreground">
+                  {event.start ? formatRange(event) : "Date TBC"}
+                </p>
+                <p className="text-foreground/85">{event.title}</p>
+                {event.location || event.pending ? (
+                  <p className="text-muted-foreground">
+                    {event.location}
+                    {event.pending ? " (pending)" : null}
+                  </p>
+                ) : null}
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 }
 
-function EventCard({
-  event,
-  continued,
-  active,
-  onHover,
-}: {
-  event: CalendarEvent;
-  continued: boolean;
-  active: boolean;
-  onHover: (id: string | null) => void;
-}) {
-  const Icon = CATEGORY_ICONS[event.category];
-  const weekdays = formatWeekdays(event);
-  const tbc = !event.start;
-  const startedIn = event.start ? MONTH_NAMES[Number(event.start.slice(5, 7)) - 1] : "";
-
-  return (
-    <article
-      onMouseEnter={() => onHover(event.id)}
-      onMouseLeave={() => onHover(null)}
-      onFocus={() => onHover(event.id)}
-      onBlur={() => onHover(null)}
-      tabIndex={0}
-      className={cn(
-        "group relative flex gap-5 overflow-hidden rounded-2xl border bg-background p-5 transition-all outline-none sm:p-6",
-        active ? "border-primary/40 shadow-lg" : "border-border shadow-sm",
-        "focus-visible:ring-2 focus-visible:ring-primary",
-        continued && "bg-background/70",
-      )}
-    >
-      <span
-        aria-hidden="true"
-        className={cn("absolute inset-y-0 left-0 w-1", CATEGORY_ACCENTS[event.category])}
-      />
-
-      <div className="flex w-24 shrink-0 flex-col justify-center border-r border-border pr-4 sm:w-36 sm:pr-5">
-        {tbc ? (
-          <CalendarClock className="size-7 text-gold" aria-hidden="true" />
-        ) : (
-          <p className="font-display text-xl font-extrabold leading-tight tracking-tight text-foreground sm:text-2xl">
-            {formatRange(event)}
-          </p>
-        )}
-        <p className="mt-1 text-xs text-muted-foreground">
-          {tbc ? "Date to be confirmed" : weekdays}
-        </p>
-      </div>
-
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-            <Icon className="size-3.5" aria-hidden="true" />
-            {CATEGORY_LABELS[event.category]}
-          </span>
-          {event.pending ? (
-            <Badge className="border-gold/50 bg-gold/15 text-gold-foreground">
-              Pending confirmation
-            </Badge>
-          ) : null}
-          {tbc ? (
-            <Badge className="border-gold/50 bg-gold/15 text-gold-foreground">Date TBC</Badge>
-          ) : null}
-        </div>
-
-        <h3 className="mt-2 font-display text-lg font-bold leading-snug tracking-tight text-foreground sm:text-xl">
-          {event.title}
-          {event.short ? (
-            <span className="ml-2 align-middle text-sm font-semibold text-primary">
-              {event.short}
-            </span>
-          ) : null}
-        </h3>
-
-        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-muted-foreground">
-          {event.location ? (
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin className="size-4 text-cmda-green" aria-hidden="true" />
-              {event.location}
-            </span>
-          ) : null}
-          {continued ? (
-            <span className="inline-flex items-center gap-1.5">
-              <CornerDownRight className="size-4" aria-hidden="true" />
-              Continues from {startedIn}
-            </span>
-          ) : null}
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function Badge({ className, children }: { className?: string; children: React.ReactNode }) {
+function Day({ day, events }: { day: number; events: CalendarEvent[] }) {
+  const categories = [...new Set(events.map((event) => event.category))];
+  const [first, second] = categories;
+  if (!first) return <span className="text-foreground/70">{day}</span>;
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold",
-        className,
+        "rounded-[3px] font-semibold",
+        CATEGORY_STYLES[first].fill,
+        CATEGORY_STYLES[first].text,
       )}
+      // Two kinds of event on one day: underline with the second colour.
+      style={second ? { boxShadow: `inset 0 -3px 0 ${CATEGORY_STYLES[second].color}` } : undefined}
     >
-      {children}
+      {day}
     </span>
   );
 }
