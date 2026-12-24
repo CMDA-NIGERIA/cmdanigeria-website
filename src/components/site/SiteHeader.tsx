@@ -30,7 +30,14 @@ interface NavItem {
     intro: string;
     columns: {
       heading: string;
-      items: { label: string; to: string; icon: typeof Users; desc: string }[];
+      items: {
+        label: string;
+        to: string;
+        icon: typeof Users;
+        /** Shown in place of the icon when the ministry has its own logo. */
+        logo?: string;
+        desc: string;
+      }[];
     }[];
     featured: { title: string; desc: string; to: string; cta: string };
   };
@@ -113,30 +120,35 @@ const nav: NavItem[] = [
               label: "IMM",
               to: "/ministries/imm",
               icon: Stethoscope,
+              logo: "/logos/menu/imm.webp",
               desc: "Mobilising doctors and students for medical missions",
             },
             {
               label: "Wholeness Missions Outreach",
               to: "/ministries/wholeness-missions",
               icon: Heart,
+              logo: "/logos/menu/wholeness-missions-outreach.webp",
               desc: "Health, healing and support to communities",
             },
             {
               label: "IfEHL",
               to: "/ministries/ifehl",
               icon: Award,
+              logo: "/logos/menu/ifehl.webp",
               desc: "Leadership training for healthcare professionals",
             },
             {
               label: "Starting Strong",
               to: "/ministries/starting-strong",
               icon: GraduationCap,
+              logo: "/logos/menu/starting-strong.webp",
               desc: "Mentorship and career support for young doctors",
             },
             {
               label: "EXCEL",
               to: "/ministries/excel",
               icon: BookOpen,
+              logo: "/logos/menu/excel.webp",
               desc: "Academic and professional development",
             },
             {
@@ -330,6 +342,9 @@ export function SiteHeader({ transparent = false }: { transparent?: boolean }) {
                     className={cn(
                       "absolute left-1/2 top-full z-50 -translate-x-1/2 border border-border bg-background shadow-elegant",
                       "w-[760px] max-w-[calc(100vw-2rem)]",
+                      // Logos need more room than icons.
+                      item.mega.columns.some((col) => col.items.some((entry) => entry.logo)) &&
+                        "xl:w-[900px]",
                     )}
                   >
                     <div
@@ -359,9 +374,31 @@ export function SiteHeader({ transparent = false }: { transparent?: boolean }) {
                                 className="group flex items-start gap-3 rounded-sm px-3 py-2.5 transition-colors hover:bg-accent"
                                 onClick={() => setOpenMega(null)}
                               >
-                                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center border border-border text-cmda-green transition-colors group-hover:border-cmda-green group-hover:bg-cmda-green group-hover:text-white">
-                                  <child.icon className="size-4" aria-hidden="true" />
-                                </span>
+                                {child.logo ? (
+                                  <span className="flex h-11 w-[4.5rem] shrink-0 items-center justify-center border border-border bg-white p-1.5">
+                                    <img
+                                      src={child.logo}
+                                      alt=""
+                                      className="max-h-full max-w-full object-contain"
+                                    />
+                                  </span>
+                                ) : (
+                                  <span
+                                    className={cn(
+                                      "flex shrink-0 items-center justify-center border border-border text-cmda-green transition-colors group-hover:border-cmda-green group-hover:bg-cmda-green group-hover:text-white",
+                                      col.items.some((entry) => entry.logo)
+                                        ? "h-11 w-[4.5rem]"
+                                        : "mt-0.5 size-8",
+                                    )}
+                                  >
+                                    <child.icon
+                                      className={
+                                        col.items.some((entry) => entry.logo) ? "size-5" : "size-4"
+                                      }
+                                      aria-hidden="true"
+                                    />
+                                  </span>
+                                )}
                                 <div className="min-w-0">
                                   <span className="block text-sm font-semibold text-foreground">
                                     {child.label}
