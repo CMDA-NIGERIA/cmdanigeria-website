@@ -16,6 +16,13 @@ const defaultCovers: Record<string, SanityImage> = {
   "wholeness-magazine": wholeness,
 };
 
+/** CMS publications kept off the list until a cover is uploaded in the admin. */
+const hiddenWithoutCover = new Set([
+  "the-prescription",
+  "chapter-newsletters",
+  "missions-exploits",
+]);
+
 /** Publications sold in the CMDA Nigeria store that have no CMS entry. */
 const storePublications: PrescriptionRecord[] = [
   {
@@ -54,7 +61,9 @@ export function withDefaultCover<T extends PrescriptionRecord>(issue: T): T {
 export function withStorePublications(issues: PrescriptionRecord[]): PrescriptionRecord[] {
   const listed = new Set(issues.map((issue) => issue.title.trim().toLowerCase()));
   return [
-    ...issues.map(withDefaultCover),
+    ...issues
+      .map(withDefaultCover)
+      .filter((issue) => issue.cover?.asset?.url || !hiddenWithoutCover.has(issue.slug ?? "")),
     ...storePublications.filter((item) => !listed.has(item.title.toLowerCase())),
   ];
 }

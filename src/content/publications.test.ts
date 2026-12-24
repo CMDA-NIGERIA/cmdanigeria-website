@@ -29,6 +29,16 @@ describe("publication covers", () => {
     expect(titles).toEqual(["Multiply", "Aflame for Christ", "Logo Exploration"]);
   });
 
+  it("hides the three without covers until one is uploaded, but keeps Touch Magazine", () => {
+    const slugs = withStorePublications([
+      issue("The Prescription", "the-prescription"),
+      issue("Chapter Newsletters", "chapter-newsletters"),
+      issue("Missions Exploits", "missions-exploits", "https://cdn/x.png"),
+      issue("Touch Magazine", "touch-magazine"),
+    ]).flatMap((p) => p.slug ?? []);
+    expect(slugs).toEqual(["missions-exploits", "touch-magazine"]);
+  });
+
   it("points at images that exist", () => {
     for (const item of withStorePublications([issue("W", "wholeness-journal")])) {
       expect(existsSync(`public${item.cover?.asset?.url}`)).toBe(true);
