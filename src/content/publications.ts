@@ -5,15 +5,12 @@ const cover = (file: string, alt: string): SanityImage => ({
   alt,
 });
 
-const wholeness = cover(
-  "wholeness-journal",
-  "Cover of the Wholeness Journal, 13th Edition: Frontiers for Impact",
-);
-
 /** Covers for CMS publications, by slug, used until one is uploaded in the admin. */
 const defaultCovers: Record<string, SanityImage> = {
-  "wholeness-journal": wholeness,
-  "wholeness-magazine": wholeness,
+  "wholeness-journal": cover(
+    "wholeness-journal",
+    "Cover of the Wholeness Journal, 13th Edition: Frontiers for Impact",
+  ),
 };
 
 /** CMS publications kept off the list until a cover is uploaded in the admin. */
@@ -22,6 +19,9 @@ const hiddenWithoutCover = new Set([
   "chapter-newsletters",
   "missions-exploits",
 ]);
+
+/** CMS publications never listed: the Wholeness Journal entry covers this one. */
+const removed = new Set(["wholeness-magazine"]);
 
 /** Publications sold in the CMDA Nigeria store that have no CMS entry. */
 const storePublications: PrescriptionRecord[] = [
@@ -52,6 +52,19 @@ const storePublications: PrescriptionRecord[] = [
   },
 ];
 
+/** The store section listing every CMDA Nigeria publication on sale. */
+export const STORE_PUBLICATIONS_URL =
+  "https://merchandise.cmdanigeria.org/shop?category=Publications";
+
+const soldTitles = new Set([
+  "wholeness journal",
+  ...storePublications.map((item) => item.title.toLowerCase()),
+]);
+
+export function isSoldInStore(issue: PrescriptionRecord): boolean {
+  return soldTitles.has(issue.title.trim().toLowerCase());
+}
+
 export function withDefaultCover<T extends PrescriptionRecord>(issue: T): T {
   const fallback = defaultCovers[issue.slug ?? ""];
   return issue.cover?.asset?.url || !fallback ? issue : { ...issue, cover: fallback };
@@ -62,6 +75,7 @@ export function withStorePublications(issues: PrescriptionRecord[]): Prescriptio
   const listed = new Set(issues.map((issue) => issue.title.trim().toLowerCase()));
   return [
     ...issues
+      .filter((issue) => !removed.has(issue.slug ?? ""))
       .map(withDefaultCover)
       .filter((issue) => issue.cover?.asset?.url || !hiddenWithoutCover.has(issue.slug ?? "")),
     ...storePublications.filter((item) => !listed.has(item.title.toLowerCase())),

@@ -1,11 +1,11 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, ArrowUpRight, CalendarDays, Download, User } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CalendarDays, Download, ShoppingBag, User } from "lucide-react";
 
 import { PageHero } from "@/components/site/PageHero";
 import { NewsletterIssue } from "@/components/site/NewsletterIssue";
 import { PortableContent } from "@/components/site/portable";
 import { Reveal, Section, buttonVariants } from "@/components/site/primitives";
-import { withDefaultCover } from "@/content/publications";
+import { STORE_PUBLICATIONS_URL, isSoldInStore, withDefaultCover } from "@/content/publications";
 import { fetchPrescription } from "@/sanity/data";
 import { cn } from "@/lib/utils";
 
@@ -157,6 +157,19 @@ function PublicationDetailPage() {
                 </p>
               )}
             </div>
+
+            {isSoldInStore(issue) ? (
+              <a
+                href={STORE_PUBLICATIONS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(buttonVariants({ variant: "gold" }), "mt-10")}
+              >
+                <ShoppingBag className="size-4" aria-hidden="true" />
+                Get a copy from our store
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            ) : null}
 
             {issue.downloadUrl ? (
               <div className="mt-10 border-t border-border pt-6">

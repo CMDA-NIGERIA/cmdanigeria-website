@@ -1,7 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Camera, Download, FileText } from "lucide-react";
+import { ArrowUpRight, Camera, Download, FileText, ShoppingBag } from "lucide-react";
+import { STORE_PUBLICATIONS_URL, isSoldInStore } from "@/content/publications";
+import { cn } from "@/lib/utils";
 import type { PrescriptionRecord } from "@/sanity/types";
-import { Reveal, Section, SectionHead } from "./primitives";
+import { Reveal, Section, SectionHead, buttonVariants } from "./primitives";
 
 function ImagePlaceholder({ label }: { label: string }) {
   return (
@@ -208,7 +210,26 @@ export function PublicationsList({ issues = [] }: { issues?: PrescriptionRecord[
                     <ImagePlaceholder label={`${kind} cover`} />
                   )}
                   <div className="flex flex-1 flex-col p-6">
-                    {issue.slug ? (
+                    {isSoldInStore(issue) ? (
+                      <>
+                        {body}
+                        <a
+                          href={STORE_PUBLICATIONS_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={cn(
+                            buttonVariants({ variant: "gold", size: "sm" }),
+                            "mt-6 self-start",
+                          )}
+                        >
+                          <ShoppingBag className="size-4" aria-hidden="true" />
+                          Get a copy
+                          <span className="sr-only">
+                            of {issue.title} (opens the store in a new tab)
+                          </span>
+                        </a>
+                      </>
+                    ) : issue.slug ? (
                       <Link
                         to="/publications/$slug"
                         params={{ slug: issue.slug }}

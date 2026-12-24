@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { withDefaultCover, withStorePublications } from "./publications";
+import { isSoldInStore, withDefaultCover, withStorePublications } from "./publications";
 
 const issue = (title: string, slug: string, url?: string) => ({
   _id: slug,
@@ -11,12 +11,9 @@ const issue = (title: string, slug: string, url?: string) => ({
 });
 
 describe("publication covers", () => {
-  it("gives both Wholeness entries the store cover", () => {
-    for (const slug of ["wholeness-journal", "wholeness-magazine"]) {
-      expect(withDefaultCover(issue("Wholeness", slug)).cover?.asset?.url).toBe(
-        "/images/publications/wholeness-journal.webp",
-      );
-    }
+  it("gives the Wholeness Journal the store cover", () => {
+    const journal = withDefaultCover(issue("Wholeness Journal", "wholeness-journal"));
+    expect(journal.cover?.asset?.url).toBe("/images/publications/wholeness-journal.webp");
   });
 
   it("keeps a cover uploaded in the admin", () => {
@@ -37,6 +34,21 @@ describe("publication covers", () => {
       issue("Touch Magazine", "touch-magazine"),
     ]).flatMap((p) => p.slug ?? []);
     expect(slugs).toEqual(["missions-exploits", "touch-magazine"]);
+  });
+
+  it("drops Wholeness Magazine and marks only store titles as on sale", () => {
+    const list = withStorePublications([
+      issue("Wholeness Magazine", "wholeness-magazine", "https://cdn/x.png"),
+      issue("Touch Magazine", "touch-magazine"),
+      issue("Wholeness Journal", "wholeness-journal"),
+    ]);
+    expect(list.map((p) => [p.title, isSoldInStore(p)])).toEqual([
+      ["Touch Magazine", false],
+      ["Wholeness Journal", true],
+      ["Aflame for Christ", true],
+      ["Multiply", true],
+      ["Logo Exploration", true],
+    ]);
   });
 
   it("points at images that exist", () => {
