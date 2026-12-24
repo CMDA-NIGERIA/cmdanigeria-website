@@ -1051,7 +1051,7 @@ const fallbackBoardOfTrustees: LeaderRecord[] = [
     position: "Trustee",
     country: "Nigeria",
     headshot: {
-      asset: { url: "/images/leaders/dr-ayodele-olukayode-iyun-bot.png" },
+      asset: { url: "/images/leaders/dr-ayodele-olukayode-iyun-bot.jpg" },
       alt: "Dr. Ayodele Olukayode Iyun",
     },
     order: 7,
