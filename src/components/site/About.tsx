@@ -53,7 +53,7 @@ export function WhoWeAre() {
         </div>
         <div className="flex flex-col justify-center bg-primary-deep p-8 text-primary-foreground sm:p-10 lg:col-span-4">
           <p className="font-display text-6xl leading-none font-extrabold text-gold">1972</p>
-          <p className="mt-3 font-display text-base font-semibold">The year our fellowship began</p>
+          <p className="mt-3 font-display text-base font-semibold">The year the vision began</p>
           <p className="mt-6 text-base leading-relaxed text-primary-foreground/80">
             Since then, the association has become a platform for nurturing medics to practise
             health care with a heart, and to provide leadership through various platforms in the
