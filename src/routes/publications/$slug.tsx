@@ -5,6 +5,7 @@ import { PageHero } from "@/components/site/PageHero";
 import { NewsletterIssue } from "@/components/site/NewsletterIssue";
 import { PortableContent } from "@/components/site/portable";
 import { Reveal, Section, buttonVariants } from "@/components/site/primitives";
+import { withDefaultCover } from "@/content/publications";
 import { fetchPrescription } from "@/sanity/data";
 import { cn } from "@/lib/utils";
 
@@ -29,7 +30,7 @@ export const Route = createFileRoute("/publications/$slug")({
   loader: async ({ params }) => {
     const issue = await fetchPrescription({ data: params.slug });
     if (!issue) throw notFound();
-    return { issue };
+    return { issue: withDefaultCover(issue) };
   },
   component: PublicationDetailPage,
   notFoundComponent: PublicationNotFound,
@@ -45,7 +46,7 @@ export const Route = createFileRoute("/publications/$slug")({
         { property: "og:title", content: title },
         { property: "og:description", content: description },
         { property: "og:type", content: "article" },
-        ...(image ? [{ property: "og:image", content: image }] : []),
+        ...(image?.startsWith("http") ? [{ property: "og:image", content: image }] : []),
         { name: "twitter:card", content: "summary_large_image" },
       ],
     };
@@ -142,7 +143,7 @@ function PublicationDetailPage() {
               <img
                 src={coverUrl}
                 alt={issue.cover?.alt ?? issue.title}
-                className="mt-8 max-h-[32rem] w-full border border-border object-cover"
+                className="mx-auto mt-8 max-h-[36rem] w-auto max-w-full border border-border"
               />
             ) : null}
 

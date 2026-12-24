@@ -20,6 +20,7 @@ const KIND_LABELS: Record<string, string> = {
   prescription: "Prescription",
   newsletter: "Newsletter",
   journal: "Journal",
+  magazine: "Magazine",
   book: "Book",
 };
 
