@@ -82,8 +82,8 @@ export function WhoWeAre() {
               def: "A member of the International Christian Medical and Dental Association.",
             },
             {
-              term: "Two arms",
-              def: "Doctors' arm since 8 April 1972; Students' arm since 16 September 1981.",
+              term: "Three arms",
+              def: "Doctors' arm since 8 April 1972; Students' arm since 16 September 1981; Global Network since 2020.",
             },
           ].map((item) => (
             <div key={item.term} className="px-8 py-6 sm:px-10 sm:py-8">
@@ -144,8 +144,8 @@ export function OurStory() {
                 def: "A member of the International Christian Medical and Dental Association.",
               },
               {
-                term: "Two arms",
-                def: "Doctors' arm since 8 April 1972; Students' arm since 16 September 1981.",
+                term: "Three arms",
+                def: "Doctors' arm since 8 April 1972; Students' arm since 16 September 1981; Global Network since 2020.",
               },
             ].map((item) => (
               <div key={item.term} className="border-t border-gold/50 pt-4">
