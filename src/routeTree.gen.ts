@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as SlugRouteImport } from './routes/$slug'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DoctorsArmRouteImport } from './routes/doctors-arm'
+import { Route as FaqsRouteImport } from './routes/faqs'
 import { Route as ImpactRouteImport } from './routes/impact'
 import { Route as ImpactFundRouteImport } from './routes/impact-fund'
 import { Route as MediaResourcesRouteImport } from './routes/media-resources'
@@ -89,6 +90,11 @@ const ContactRoute = ContactRouteImport.update({
 const DoctorsArmRoute = DoctorsArmRouteImport.update({
   id: '/doctors-arm',
   path: '/doctors-arm',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqsRoute = FaqsRouteImport.update({
+  id: '/faqs',
+  path: '/faqs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ImpactRoute = ImpactRouteImport.update({
@@ -387,6 +393,7 @@ export interface FileRoutesByFullPath {
   '/$slug': typeof SlugRoute
   '/contact': typeof ContactRoute
   '/doctors-arm': typeof DoctorsArmRoute
+  '/faqs': typeof FaqsRoute
   '/impact': typeof ImpactRoute
   '/impact-fund': typeof ImpactFundRoute
   '/media-resources': typeof MediaResourcesRoute
@@ -450,6 +457,7 @@ export interface FileRoutesByTo {
   '/$slug': typeof SlugRoute
   '/contact': typeof ContactRoute
   '/doctors-arm': typeof DoctorsArmRoute
+  '/faqs': typeof FaqsRoute
   '/impact': typeof ImpactRoute
   '/impact-fund': typeof ImpactFundRoute
   '/media-resources': typeof MediaResourcesRoute
@@ -513,6 +521,7 @@ export interface FileRoutesById {
   '/$slug': typeof SlugRoute
   '/contact': typeof ContactRoute
   '/doctors-arm': typeof DoctorsArmRoute
+  '/faqs': typeof FaqsRoute
   '/impact': typeof ImpactRoute
   '/impact-fund': typeof ImpactFundRoute
   '/media-resources': typeof MediaResourcesRoute
@@ -578,6 +587,7 @@ export interface FileRouteTypes {
     | '/$slug'
     | '/contact'
     | '/doctors-arm'
+    | '/faqs'
     | '/impact'
     | '/impact-fund'
     | '/media-resources'
@@ -641,6 +651,7 @@ export interface FileRouteTypes {
     | '/$slug'
     | '/contact'
     | '/doctors-arm'
+    | '/faqs'
     | '/impact'
     | '/impact-fund'
     | '/media-resources'
@@ -703,6 +714,7 @@ export interface FileRouteTypes {
     | '/$slug'
     | '/contact'
     | '/doctors-arm'
+    | '/faqs'
     | '/impact'
     | '/impact-fund'
     | '/media-resources'
@@ -767,6 +779,7 @@ export interface RootRouteChildren {
   SlugRoute: typeof SlugRoute
   ContactRoute: typeof ContactRoute
   DoctorsArmRoute: typeof DoctorsArmRoute
+  FaqsRoute: typeof FaqsRoute
   ImpactRoute: typeof ImpactRoute
   ImpactFundRoute: typeof ImpactFundRoute
   MediaResourcesRoute: typeof MediaResourcesRoute
@@ -835,6 +848,13 @@ declare module '@tanstack/react-router' {
       path: '/doctors-arm'
       fullPath: '/doctors-arm'
       preLoaderRoute: typeof DoctorsArmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faqs': {
+      id: '/faqs'
+      path: '/faqs'
+      fullPath: '/faqs'
+      preLoaderRoute: typeof FaqsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/impact': {
@@ -1292,6 +1312,7 @@ const rootRouteChildren: RootRouteChildren = {
   SlugRoute: SlugRoute,
   ContactRoute: ContactRoute,
   DoctorsArmRoute: DoctorsArmRoute,
+  FaqsRoute: FaqsRoute,
   ImpactRoute: ImpactRoute,
   ImpactFundRoute: ImpactFundRoute,
   MediaResourcesRoute: MediaResourcesRoute,

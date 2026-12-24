@@ -45,6 +45,7 @@ const columns = [
       { label: "Publications", to: "/publications" },
       { label: "Events & Conferences", to: "/events" },
       { label: "Impact Stories", to: "/impact" },
+      { label: "FAQs", to: "/faqs" },
     ],
   },
 ] as const;

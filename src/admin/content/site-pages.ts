@@ -139,6 +139,12 @@ export const SITE_PAGES: SitePageEntry[] = [
     editHint: "Edit in Sanity Studio as a page document.",
   },
   {
+    title: "FAQs",
+    path: "/faqs",
+    kind: "static",
+    editHint: "Questions and answers are kept in the website code.",
+  },
+  {
     title: "Events",
     path: "/events",
     kind: "list",

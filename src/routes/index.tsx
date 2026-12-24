@@ -5,6 +5,7 @@ import { ImpactStats } from "@/components/site/ImpactStats";
 import { WhoWeAre } from "@/components/site/About";
 import { Ministries } from "@/components/site/Ministries";
 import { ReasonsToJoin } from "@/components/site/ReasonsToJoin";
+import { HomeFaqs } from "@/components/site/Faqs";
 import { PageSections } from "@/components/site/PageSections";
 
 import { Reveal, Section, buttonVariants } from "@/components/site/primitives";
@@ -74,6 +75,7 @@ function Index() {
           <ReasonsToJoin />
         </>
       )}
+      <HomeFaqs />
       <Section className="relative overflow-hidden bg-primary-deep text-primary-foreground">
         {/* Background image */}
         <div
