@@ -35,7 +35,7 @@ const columns = [
     title: "Get Involved",
     links: [
       { label: "Membership", to: "/membership" },
-      { label: "Donate", to: "/give" },
+      { label: "Give", to: "/give" },
       { label: "Events", to: "/events" },
     ],
   },

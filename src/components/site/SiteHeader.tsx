@@ -4,6 +4,9 @@ import {
   X,
   ChevronDown,
   ArrowRight,
+  Newspaper,
+  PenLine,
+  PlayCircle,
   Users,
   BookOpen,
   Globe2,
@@ -155,6 +158,44 @@ const nav: NavItem[] = [
   { label: "Impact", to: "/impact" },
   { label: "Publications", to: "/publications" },
   { label: "News", to: "/news" },
+  {
+    label: "Resources",
+    to: "/media-resources",
+    mega: {
+      intro: "Reading, videos and health news from CMDA Nigeria.",
+      columns: [
+        {
+          heading: "Resources",
+          items: [
+            {
+              label: "Media",
+              to: "/media-resources",
+              icon: PlayCircle,
+              desc: "Videos, webinars and training resources",
+            },
+            {
+              label: "Our Blog",
+              to: "/blog",
+              icon: PenLine,
+              desc: "The Prescription newsletter and member articles",
+            },
+            {
+              label: "Newsroom",
+              to: "/newsroom",
+              icon: Newspaper,
+              desc: "Health stories in the press",
+            },
+          ],
+        },
+      ],
+      featured: {
+        title: "Media & Resources",
+        desc: "From webinars to podcasts to devotionals — resources to equip every member for faith and practice.",
+        to: "/media-resources",
+        cta: "View Resources",
+      },
+    },
+  },
   { label: "Events", to: "/events" },
   { label: "Contact", to: "/contact" },
 ];
@@ -225,7 +266,7 @@ export function SiteHeader({ transparent = false }: { transparent?: boolean }) {
               Become a Member
             </Link>
             <Link to="/give" className={cn(buttonVariants({ variant: "gold", size: "sm" }))}>
-              Donate
+              Give
             </Link>
           </div>
 
@@ -426,7 +467,7 @@ export function SiteHeader({ transparent = false }: { transparent?: boolean }) {
               onClick={() => setOpen(false)}
               className={cn(buttonVariants({ variant: "gold" }))}
             >
-              Donate Today
+              Give
             </Link>
           </div>
         </div>

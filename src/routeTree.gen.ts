@@ -17,6 +17,7 @@ import { Route as ImpactRouteImport } from './routes/impact'
 import { Route as ImpactFundRouteImport } from './routes/impact-fund'
 import { Route as MediaResourcesRouteImport } from './routes/media-resources'
 import { Route as MembershipRouteImport } from './routes/membership'
+import { Route as NewsroomRouteImport } from './routes/newsroom'
 import { Route as StudentsArmRouteImport } from './routes/students-arm'
 import { Route as StudioRouteImport } from './routes/studio'
 import { Route as WhatWeDoRouteImport } from './routes/what-we-do'
@@ -25,6 +26,8 @@ import { Route as AboutHistoryRouteImport } from './routes/about/history'
 import { Route as AboutLeadershipRouteImport } from './routes/about/leadership'
 import { Route as AdminLayoutRouteImport } from './routes/admin/_layout'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
+import { Route as BlogIndexRouteImport } from './routes/blog/index'
+import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
 import { Route as ChaptersIndexRouteImport } from './routes/chapters/index'
 import { Route as ChaptersSlugRouteImport } from './routes/chapters/$slug'
 import { Route as EventsIndexRouteImport } from './routes/events/index'
@@ -108,6 +111,11 @@ const MembershipRoute = MembershipRouteImport.update({
   path: '/membership',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NewsroomRoute = NewsroomRouteImport.update({
+  id: '/newsroom',
+  path: '/newsroom',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StudentsArmRoute = StudentsArmRouteImport.update({
   id: '/students-arm',
   path: '/students-arm',
@@ -146,6 +154,16 @@ const AdminLayoutRoute = AdminLayoutRouteImport.update({
 const AdminLoginRoute = AdminLoginRouteImport.update({
   id: '/admin/login',
   path: '/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ChaptersIndexRoute = ChaptersIndexRouteImport.update({
@@ -373,6 +391,7 @@ export interface FileRoutesByFullPath {
   '/impact-fund': typeof ImpactFundRoute
   '/media-resources': typeof MediaResourcesRoute
   '/membership': typeof MembershipRoute
+  '/newsroom': typeof NewsroomRoute
   '/students-arm': typeof StudentsArmRoute
   '/studio': typeof StudioRoute
   '/what-we-do': typeof WhatWeDoRoute
@@ -380,6 +399,7 @@ export interface FileRoutesByFullPath {
   '/about/leadership': typeof AboutLeadershipRoute
   '/admin': typeof AdminLayoutRouteWithChildren
   '/admin/login': typeof AdminLoginRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/chapters/$slug': typeof ChaptersSlugRoute
   '/events/$slug': typeof EventsSlugRoute
   '/give/doctors-students': typeof GiveDoctorsStudentsRoute
@@ -397,6 +417,7 @@ export interface FileRoutesByFullPath {
   '/publications/prescription-preview': typeof PublicationsPrescriptionPreviewRoute
   '/zones/$slug': typeof ZonesSlugRoute
   '/about/': typeof AboutIndexRoute
+  '/blog/': typeof BlogIndexRoute
   '/chapters/': typeof ChaptersIndexRoute
   '/events/': typeof EventsIndexRoute
   '/give/': typeof GiveIndexRoute
@@ -433,12 +454,14 @@ export interface FileRoutesByTo {
   '/impact-fund': typeof ImpactFundRoute
   '/media-resources': typeof MediaResourcesRoute
   '/membership': typeof MembershipRoute
+  '/newsroom': typeof NewsroomRoute
   '/students-arm': typeof StudentsArmRoute
   '/studio': typeof StudioRoute
   '/what-we-do': typeof WhatWeDoRoute
   '/about/history': typeof AboutHistoryRoute
   '/about/leadership': typeof AboutLeadershipRoute
   '/admin/login': typeof AdminLoginRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/chapters/$slug': typeof ChaptersSlugRoute
   '/events/$slug': typeof EventsSlugRoute
   '/give/doctors-students': typeof GiveDoctorsStudentsRoute
@@ -456,6 +479,7 @@ export interface FileRoutesByTo {
   '/publications/prescription-preview': typeof PublicationsPrescriptionPreviewRoute
   '/zones/$slug': typeof ZonesSlugRoute
   '/about': typeof AboutIndexRoute
+  '/blog': typeof BlogIndexRoute
   '/chapters': typeof ChaptersIndexRoute
   '/events': typeof EventsIndexRoute
   '/give': typeof GiveIndexRoute
@@ -493,6 +517,7 @@ export interface FileRoutesById {
   '/impact-fund': typeof ImpactFundRoute
   '/media-resources': typeof MediaResourcesRoute
   '/membership': typeof MembershipRoute
+  '/newsroom': typeof NewsroomRoute
   '/students-arm': typeof StudentsArmRoute
   '/studio': typeof StudioRoute
   '/what-we-do': typeof WhatWeDoRoute
@@ -500,6 +525,7 @@ export interface FileRoutesById {
   '/about/leadership': typeof AboutLeadershipRoute
   '/admin/_layout': typeof AdminLayoutRouteWithChildren
   '/admin/login': typeof AdminLoginRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/chapters/$slug': typeof ChaptersSlugRoute
   '/events/$slug': typeof EventsSlugRoute
   '/give/doctors-students': typeof GiveDoctorsStudentsRoute
@@ -517,6 +543,7 @@ export interface FileRoutesById {
   '/publications/prescription-preview': typeof PublicationsPrescriptionPreviewRoute
   '/zones/$slug': typeof ZonesSlugRoute
   '/about/': typeof AboutIndexRoute
+  '/blog/': typeof BlogIndexRoute
   '/chapters/': typeof ChaptersIndexRoute
   '/events/': typeof EventsIndexRoute
   '/give/': typeof GiveIndexRoute
@@ -555,6 +582,7 @@ export interface FileRouteTypes {
     | '/impact-fund'
     | '/media-resources'
     | '/membership'
+    | '/newsroom'
     | '/students-arm'
     | '/studio'
     | '/what-we-do'
@@ -562,6 +590,7 @@ export interface FileRouteTypes {
     | '/about/leadership'
     | '/admin'
     | '/admin/login'
+    | '/blog/$slug'
     | '/chapters/$slug'
     | '/events/$slug'
     | '/give/doctors-students'
@@ -579,6 +608,7 @@ export interface FileRouteTypes {
     | '/publications/prescription-preview'
     | '/zones/$slug'
     | '/about/'
+    | '/blog/'
     | '/chapters/'
     | '/events/'
     | '/give/'
@@ -615,12 +645,14 @@ export interface FileRouteTypes {
     | '/impact-fund'
     | '/media-resources'
     | '/membership'
+    | '/newsroom'
     | '/students-arm'
     | '/studio'
     | '/what-we-do'
     | '/about/history'
     | '/about/leadership'
     | '/admin/login'
+    | '/blog/$slug'
     | '/chapters/$slug'
     | '/events/$slug'
     | '/give/doctors-students'
@@ -638,6 +670,7 @@ export interface FileRouteTypes {
     | '/publications/prescription-preview'
     | '/zones/$slug'
     | '/about'
+    | '/blog'
     | '/chapters'
     | '/events'
     | '/give'
@@ -674,6 +707,7 @@ export interface FileRouteTypes {
     | '/impact-fund'
     | '/media-resources'
     | '/membership'
+    | '/newsroom'
     | '/students-arm'
     | '/studio'
     | '/what-we-do'
@@ -681,6 +715,7 @@ export interface FileRouteTypes {
     | '/about/leadership'
     | '/admin/_layout'
     | '/admin/login'
+    | '/blog/$slug'
     | '/chapters/$slug'
     | '/events/$slug'
     | '/give/doctors-students'
@@ -698,6 +733,7 @@ export interface FileRouteTypes {
     | '/publications/prescription-preview'
     | '/zones/$slug'
     | '/about/'
+    | '/blog/'
     | '/chapters/'
     | '/events/'
     | '/give/'
@@ -735,6 +771,7 @@ export interface RootRouteChildren {
   ImpactFundRoute: typeof ImpactFundRoute
   MediaResourcesRoute: typeof MediaResourcesRoute
   MembershipRoute: typeof MembershipRoute
+  NewsroomRoute: typeof NewsroomRoute
   StudentsArmRoute: typeof StudentsArmRoute
   StudioRoute: typeof StudioRoute
   WhatWeDoRoute: typeof WhatWeDoRoute
@@ -742,6 +779,7 @@ export interface RootRouteChildren {
   AboutLeadershipRoute: typeof AboutLeadershipRoute
   AdminLayoutRoute: typeof AdminLayoutRouteWithChildren
   AdminLoginRoute: typeof AdminLoginRoute
+  BlogSlugRoute: typeof BlogSlugRoute
   ChaptersSlugRoute: typeof ChaptersSlugRoute
   EventsSlugRoute: typeof EventsSlugRoute
   GiveDoctorsStudentsRoute: typeof GiveDoctorsStudentsRoute
@@ -759,6 +797,7 @@ export interface RootRouteChildren {
   PublicationsPrescriptionPreviewRoute: typeof PublicationsPrescriptionPreviewRoute
   ZonesSlugRoute: typeof ZonesSlugRoute
   AboutIndexRoute: typeof AboutIndexRoute
+  BlogIndexRoute: typeof BlogIndexRoute
   ChaptersIndexRoute: typeof ChaptersIndexRoute
   EventsIndexRoute: typeof EventsIndexRoute
   GiveIndexRoute: typeof GiveIndexRoute
@@ -826,6 +865,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MembershipRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/newsroom': {
+      id: '/newsroom'
+      path: '/newsroom'
+      fullPath: '/newsroom'
+      preLoaderRoute: typeof NewsroomRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/students-arm': {
       id: '/students-arm'
       path: '/students-arm'
@@ -880,6 +926,20 @@ declare module '@tanstack/react-router' {
       path: '/admin/login'
       fullPath: '/admin/login'
       preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/': {
+      id: '/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/chapters/': {
@@ -1236,6 +1296,7 @@ const rootRouteChildren: RootRouteChildren = {
   ImpactFundRoute: ImpactFundRoute,
   MediaResourcesRoute: MediaResourcesRoute,
   MembershipRoute: MembershipRoute,
+  NewsroomRoute: NewsroomRoute,
   StudentsArmRoute: StudentsArmRoute,
   StudioRoute: StudioRoute,
   WhatWeDoRoute: WhatWeDoRoute,
@@ -1243,6 +1304,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutLeadershipRoute: AboutLeadershipRoute,
   AdminLayoutRoute: AdminLayoutRouteWithChildren,
   AdminLoginRoute: AdminLoginRoute,
+  BlogSlugRoute: BlogSlugRoute,
   ChaptersSlugRoute: ChaptersSlugRoute,
   EventsSlugRoute: EventsSlugRoute,
   GiveDoctorsStudentsRoute: GiveDoctorsStudentsRoute,
@@ -1260,6 +1322,7 @@ const rootRouteChildren: RootRouteChildren = {
   PublicationsPrescriptionPreviewRoute: PublicationsPrescriptionPreviewRoute,
   ZonesSlugRoute: ZonesSlugRoute,
   AboutIndexRoute: AboutIndexRoute,
+  BlogIndexRoute: BlogIndexRoute,
   ChaptersIndexRoute: ChaptersIndexRoute,
   EventsIndexRoute: EventsIndexRoute,
   GiveIndexRoute: GiveIndexRoute,

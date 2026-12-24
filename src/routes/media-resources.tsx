@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CmsPage } from "@/components/site/CmsPage";
 import { MediaResources } from "@/components/site/MediaResources";
+import { VideoLibrary } from "@/components/site/VideoLibrary";
 import { fetchPageBySlug, fetchPageCounters } from "@/sanity/data";
 
 const title = "Media & Resources | CMDA Nigeria";
@@ -38,6 +39,7 @@ function MediaResourcesPage() {
       title="Tools for growth, learning and spiritual nourishment"
       intro="From webinars to podcasts to devotionals — CMDA Nigeria produces resources to equip every member for faith and practice."
     >
+      <VideoLibrary />
       <MediaResources />
     </CmsPage>
   );

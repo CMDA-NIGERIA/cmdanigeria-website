@@ -113,7 +113,7 @@ function Index() {
               Become a Member
             </Link>
             <Link to="/give" className={cn(buttonVariants({ variant: "gold", size: "lg" }))}>
-              Donate Today
+              Give
             </Link>
             <Link
               to="/what-we-do"

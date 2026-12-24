@@ -389,7 +389,7 @@ export function Giving() {
             </p>
             <div className="mt-10 flex flex-wrap gap-4">
               <a href="#categories" className={cn(buttonVariants({ variant: "gold", size: "lg" }))}>
-                Donate Today
+                Give
               </a>
               <Link
                 to="/give/doctors-students"
